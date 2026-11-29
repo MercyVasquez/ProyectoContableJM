@@ -85,6 +85,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
 
         MUsuario.setFont(new java.awt.Font("Bahnschrift", 0, 14)); // NOI18N
         MUsuario.setBorder(null);
+        MUsuario.addActionListener(this::MUsuarioActionPerformed);
 
         jLabel2.setFont(new java.awt.Font("Bahnschrift", 1, 16)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 69, 65));
@@ -210,10 +211,12 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
         MModificar.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         MModificar.setForeground(new java.awt.Color(255, 255, 255));
         MModificar.setText("Modificar");
+        MModificar.setEnabled(false);
         MModificar.addActionListener(this::MModificarActionPerformed);
 
         MEliminar.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         MEliminar.setText("Eliminar");
+        MEliminar.setEnabled(false);
         MEliminar.addActionListener(this::MEliminarActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -313,7 +316,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
         String apellido = MApellido.getText().trim();
         String correo = MCorreo.getText().trim();
     
-    // guardar tipo de usuario
+        // guardar tipo de usuario
         String nivel = "";
         if (ADM.isSelected()) {
             nivel = "Admin"; // O "ADM", asegúrate que coincida con lo que evalúa tu Login
@@ -321,20 +324,34 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
             nivel = "Normal";
         }
         if (usuario.isEmpty() || password.isEmpty() || nivel.isEmpty() || 
-                nombre.isEmpty() || apellido.isEmpty() || correo.isEmpty()) {
+                nombre.isEmpty() || apellido.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No dejar nada vacio.");
             return;
         }
 
-    //guardar en txt
-        try (FileWriter fw = new FileWriter("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt", true);
-            PrintWriter pw = new PrintWriter(fw)) {
-            pw.println(usuario + "-" + password + " - " + nivel + " - " + nombre + " - " + apellido + " - " + correo +"\n");
-            JOptionPane.showMessageDialog(this, "Usuario guardado correctamente.");
-            limpiarCampos();
-        
+        //guardar en txt
+        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        try {
+            if (archivo.exists()) {
+                BufferedReader br = new BufferedReader(new FileReader(archivo));
+                String linea;
+                while ((linea = br.readLine()) != null) {
+                    String[] datos = linea.split(" - ");
+                    if (datos[0].trim().equalsIgnoreCase(usuario)) {
+                        br.close();
+                        JOptionPane.showMessageDialog(this,"El usuario ya existe.","Error",JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+            }
+            br.close();
+            }
+            try (FileWriter fw = new FileWriter(archivo, true);PrintWriter pw = new PrintWriter(fw)) {
+                pw.println(usuario + " - " + password + " - " + nivel + " - " + nombre + " - " + apellido + " - " + correo);
+                JOptionPane.showMessageDialog(this,"Usuario guardado correctamente.");
+                limpiarCampos();
+            }
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error al guardar el usuario: " + e.getMessage());
+            JOptionPane.showMessageDialog(this,"Error al guardar el usuario: " + e.getMessage());
         }
     }//GEN-LAST:event_MGuardarActionPerformed
 
@@ -393,8 +410,73 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
     }//GEN-LAST:event_MModificarActionPerformed
 
     private void MEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MEliminarActionPerformed
-        // falta configurar
+        String usuario = MUsuario.getText().trim();
+        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        ArrayList<String> lineas = new ArrayList<>();
+        boolean encontrado = false;
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(archivo));
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                String[] datos = linea.split(" - ", -1);
+                if (datos[0].trim().equalsIgnoreCase(usuario)) {
+                    encontrado = true;
+                } else {
+                    lineas.add(linea);
+                }
+            }
+            br.close();
+            if (!encontrado) {
+                JOptionPane.showMessageDialog(this, "El usuario no existe.");
+                return;
+            }
+            try (FileWriter fw = new FileWriter(archivo, false);PrintWriter pw = new PrintWriter(fw)) {
+                for (String registro : lineas) {
+                    pw.println(registro);
+                }
+            }
+            JOptionPane.showMessageDialog(this, "Usuario eliminado correctamente.");
+            limpiarCampos();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Error al eliminar el usuario: " + e.getMessage());
+        }
     }//GEN-LAST:event_MEliminarActionPerformed
+
+    private void MUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MUsuarioActionPerformed
+       String usuario = MUsuario.getText().trim();
+        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        boolean encontrado = false;
+        try{
+            BufferedReader brd = new BufferedReader(new FileReader(archivo));
+            String linea;
+            
+            while((linea = brd.readLine())!= null){
+                
+                String[] dato = linea.split(" - ",-1);
+                //if(dato)
+                
+                if(dato[0].equals(usuario)){
+                    MPassword.setText(dato[1]);
+                    if ("Admin".equals(dato[2])) {
+                            ADM.setSelected(true);
+                    } else {
+                            Normal.setSelected(true);
+                    }
+                    MNombre.setText(dato[3]);
+                    MApellido.setText(dato[4]);
+                    MCorreo.setText(dato[5]);
+                    encontrado = true;
+                    MEliminar.setEnabled(true);
+                    MModificar.setEnabled(true);
+                    MGuardar.setEnabled(false);
+                    break;
+                }
+            }
+         brd.close();
+        }catch(IOException e){
+            System.out.println("Error: " + e);
+        }
+    }//GEN-LAST:event_MUsuarioActionPerformed
 
     /**
      * @param args the command line arguments
