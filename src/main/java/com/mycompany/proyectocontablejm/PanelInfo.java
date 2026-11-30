@@ -60,7 +60,7 @@ public PanelInfo(String nivel) {
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         bnUsuario = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
+        BtCatalogo = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
@@ -166,9 +166,10 @@ public PanelInfo(String nivel) {
         bnUsuario.setBorder(null);
         bnUsuario.addActionListener(this::bnUsuarioActionPerformed);
 
-        jButton5.setFont(new java.awt.Font("Bahnschrift", 0, 14)); // NOI18N
-        jButton5.setText("Catalogo de cuentas");
-        jButton5.setBorder(null);
+        BtCatalogo.setFont(new java.awt.Font("Bahnschrift", 0, 14)); // NOI18N
+        BtCatalogo.setText("Catalogo de cuentas");
+        BtCatalogo.setBorder(null);
+        BtCatalogo.addActionListener(this::BtCatalogoActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -179,7 +180,7 @@ public PanelInfo(String nivel) {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(bnUsuario, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jButton5, javax.swing.GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
+                    .addComponent(BtCatalogo, javax.swing.GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
                 .addGap(14, 14, 14))
         );
         jPanel2Layout.setVerticalGroup(
@@ -190,7 +191,7 @@ public PanelInfo(String nivel) {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(bnUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(BtCatalogo, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(12, Short.MAX_VALUE))
         );
 
@@ -466,6 +467,7 @@ public PanelInfo(String nivel) {
         MMantenimiento.add(MmUsuario);
 
         jMenuItem2.setText("Catalogo de cuentas");
+        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
         MMantenimiento.add(jMenuItem2);
 
         jMenuBar1.add(MMantenimiento);
@@ -523,7 +525,8 @@ public PanelInfo(String nivel) {
     }// </editor-fold>//GEN-END:initComponents
 
     private void MmUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuarioActionPerformed
-        // TODO add your handling code here:
+        MantenimientoUsuario user = new MantenimientoUsuario();
+        user.setVisible(true);
     }//GEN-LAST:event_MmUsuarioActionPerformed
 
     private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
@@ -548,6 +551,16 @@ public PanelInfo(String nivel) {
         
         
     }//GEN-LAST:event_bnUsuarioActionPerformed
+
+    private void BtCatalogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtCatalogoActionPerformed
+        CatalogoCuentas panel = new CatalogoCuentas();
+        panel.setVisible(true);
+    }//GEN-LAST:event_BtCatalogoActionPerformed
+
+    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+        CatalogoCuentas panel = new CatalogoCuentas();
+        panel.setVisible(true);
+    }//GEN-LAST:event_jMenuItem2ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -575,6 +588,7 @@ public PanelInfo(String nivel) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BtCatalogo;
     private javax.swing.JMenu MMantenimiento;
     private javax.swing.JMenuItem MmUsuario;
     private javax.swing.JMenuItem MnTransacciones;
@@ -584,7 +598,6 @@ public PanelInfo(String nivel) {
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton10;
     private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton5;
     private javax.swing.JButton jButton8;
     private javax.swing.JButton jButton9;
     private javax.swing.JLabel jLabel1;

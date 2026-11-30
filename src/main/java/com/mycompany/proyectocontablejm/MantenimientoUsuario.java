@@ -330,7 +330,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
         }
 
         //guardar en txt
-        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        File archivo = new File("./GuardadoDatos/Usuarios.txt");
         try {
             if (archivo.exists()) {
                 BufferedReader br = new BufferedReader(new FileReader(archivo));
@@ -368,7 +368,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Lo lleno con to' vacio?\nLlenalo");
             return;
         }
-        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        File archivo = new File("./GuardadoDatos/Usuarios.txt");
         if (!archivo.exists()) {
             JOptionPane.showMessageDialog(this, "Ese tal usuario se encuentra entre nosotros?");
             return;
@@ -411,7 +411,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
 
     private void MEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MEliminarActionPerformed
         String usuario = MUsuario.getText().trim();
-        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        File archivo = new File("./GuardadoDatos/Usuarios.txt");
         ArrayList<String> lineas = new ArrayList<>();
         boolean encontrado = false;
         try {
@@ -444,7 +444,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
 
     private void MUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MUsuarioActionPerformed
        String usuario = MUsuario.getText().trim();
-        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        File archivo = new File("./GuardadoDatos/Usuarios.txt");
         boolean encontrado = false;
         try{
             BufferedReader brd = new BufferedReader(new FileReader(archivo));

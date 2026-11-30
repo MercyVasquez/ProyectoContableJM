@@ -218,7 +218,7 @@ public class Login extends javax.swing.JFrame {
         boolean encontrado = false;
         String nivel = "";
 
-        File archivo = new File("C:\\Users\\User\\Documents\\NetBeansProjects\\ProyectoContableJM\\GuardadoDatos\\Usuarios.txt");
+        File archivo = new File("./GuardadoDatos/Usuarios.txt");
         
         try {
             if (!archivo.exists()) {archivo.createNewFile();}
