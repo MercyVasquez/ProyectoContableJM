@@ -216,6 +216,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jLabel16.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel16.setText("Débito acumulado:");
 
+        Debito_Acum_Cta.setEditable(false);
         Debito_Acum_Cta.setText("0.00");
         Debito_Acum_Cta.setToolTipText("");
         Debito_Acum_Cta.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -224,6 +225,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
             }
         });
 
+        Credito_Acum_Cta.setEditable(false);
         Credito_Acum_Cta.setText("0.00");
         Credito_Acum_Cta.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
@@ -715,11 +717,11 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     }//GEN-LAST:event_BtGuardarActionPerformed
 
     private void Debito_Acum_CtaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Debito_Acum_CtaKeyReleased
-        calcularBalance();
+
     }//GEN-LAST:event_Debito_Acum_CtaKeyReleased
 
     private void Credito_Acum_CtaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Credito_Acum_CtaKeyReleased
-        calcularBalance();
+
     }//GEN-LAST:event_Credito_Acum_CtaKeyReleased
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
@@ -814,16 +816,6 @@ public class CatalogoCuentas extends javax.swing.JFrame {
             }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, "No se pudo leer el archivo: " + e.getMessage());
-        }
-    }
-    private void calcularBalance() {
-        try {
-            double debito = Double.parseDouble(Debito_Acum_Cta.getText());
-            double credito = Double.parseDouble(Credito_Acum_Cta.getText());
-            double balance = debito - credito;
-            Balance_Cta.setText(String.format("%.2f", balance));
-        } catch (NumberFormatException e) {
-            Balance_Cta.setText("");
         }
     }
     private void LimpiarCampos(){
