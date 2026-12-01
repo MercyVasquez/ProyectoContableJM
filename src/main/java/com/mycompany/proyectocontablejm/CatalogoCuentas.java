@@ -4,8 +4,12 @@
  */
 package com.mycompany.proyectocontablejm;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.Scanner;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -84,6 +88,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Balance_Cta = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
+        Creando_modificando = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         BtGuardar = new javax.swing.JButton();
@@ -175,7 +180,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jLabel5.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel5.setText("Tipo de cuenta:");
 
-        Grupo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Elige:", "Activo ", "Pasivo", "Capital", "Ingresos", "Costos", "Gastos" }));
+        Grupo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Activo", "Pasivo", "Capital", "Ingresos", "Costos", "Gastos" }));
         Grupo_Cta.addActionListener(this::Grupo_CtaActionPerformed);
 
         Nro_Cta.setToolTipText("");
@@ -185,12 +190,10 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jLabel10.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel10.setText("Cuenta padre:");
 
-        Cta_Padre.setEditable(false);
-
         jLabel12.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel12.setText("Grupo:");
 
-        Tipo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Elige:", "General", "Detalle" }));
+        Tipo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "General", "Detalle" }));
 
         Origen_Cta.setEditable(false);
 
@@ -239,7 +242,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
 
         Balance_Cta.setBackground(new java.awt.Color(0, 153, 153));
         Balance_Cta.setForeground(new java.awt.Color(255, 255, 255));
-        Balance_Cta.setBorder(null);
+        Balance_Cta.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
@@ -248,8 +251,8 @@ public class CatalogoCuentas extends javax.swing.JFrame {
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addGap(32, 32, 32)
                 .addComponent(jLabel18)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 72, Short.MAX_VALUE)
-                .addComponent(Balance_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 127, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 56, Short.MAX_VALUE)
+                .addComponent(Balance_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         jPanel8Layout.setVerticalGroup(
@@ -270,6 +273,9 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jLabel11.setForeground(new java.awt.Color(51, 51, 51));
         jLabel11.setText("Campos obligatorios");
 
+        Creando_modificando.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        Creando_modificando.setText("Creando...");
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -289,28 +295,33 @@ public class CatalogoCuentas extends javax.swing.JFrame {
                                         .addComponent(Tipo_Cta, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                                     .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(Fecha_Creacion_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(35, 35, 35)
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(Hora_Creacion_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel14)
                                     .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addGap(35, 35, 35)
                                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jLabel4)
-                                            .addComponent(Descripcion_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(Cta_Padre, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(Hora_Creacion_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel14)
                                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                                .addGap(32, 32, 32)
                                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                    .addComponent(jLabel3)
-                                                    .addComponent(Nivel_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                                                .addGap(7, 7, 7)
-                                                .addComponent(Grupo_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                                    .addComponent(jLabel4)
+                                                    .addComponent(Descripcion_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                    .addComponent(Cta_Padre, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                                        .addGap(32, 32, 32)
+                                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                            .addComponent(jLabel3)
+                                                            .addComponent(Nivel_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                                                        .addGap(7, 7, 7)
+                                                        .addComponent(Grupo_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                                .addComponent(jLabel10)
+                                                .addGap(155, 155, 155)
+                                                .addComponent(jLabel12))))
                                     .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(jLabel10)
-                                        .addGap(155, 155, 155)
-                                        .addComponent(jLabel12)))))
+                                        .addGap(18, 18, 18)
+                                        .addComponent(Creando_modificando, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                         .addGap(18, 18, 18)
                         .addComponent(Origen_Cta, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 271, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -336,7 +347,9 @@ public class CatalogoCuentas extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(21, 21, 21)
-                        .addComponent(jLabel1)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel1)
+                            .addComponent(Creando_modificando))
                         .addGap(3, 3, 3)
                         .addComponent(jLabel11)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -443,13 +456,13 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Tabla_catalogo.setForeground(new java.awt.Color(0, 102, 102));
         Tabla_catalogo.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "No. Cuenta", "Descripcion", "Tipo", "Grupo", "Debito", "Credito", "Balance", "Fecha", "Hora"
+                "No. Cuenta", "Descripcion", "Tipo", "Nivel", "Padre", "Grupo", "Debito", "Credito", "Balance", "Fecha", "Hora"
             }
         ));
         Tabla_catalogo.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -668,6 +681,36 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         String Grupo = String.valueOf(Grupo_Cta.getSelectedItem());
         String fecha = Fecha_Creacion_Cta.getText();
         String hora = Hora_Creacion_Cta.getText();
+        String debito = Debito_Acum_Cta.getText();
+        String credito = Credito_Acum_Cta.getText();
+        String balance = Balance_Cta.getText();
+        
+        
+        File archivo = new File("./GuardadoDatos/CatalogoCuentas.txt");
+        
+        try {
+            if (archivo.exists()) {
+                BufferedReader br = new BufferedReader(new FileReader(archivo));
+                String linea;
+                while ((linea = br.readLine()) != null) {
+                    String[] datos = linea.split(" - ");
+                    if (datos[0].trim().equalsIgnoreCase(NoCuenta)) {
+                        br.close();
+                        JOptionPane.showMessageDialog(this,"Esta cuenta ya existe.","Error",JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+            }
+            br.close();
+            }
+            try (FileWriter fw = new FileWriter(archivo, true);PrintWriter pw = new PrintWriter(fw)) {
+                pw.println(NoCuenta + " - " + Descripcion + " - " + Tipo + " - " + Nivel + " - " + CtaPadre 
+                + " - " + Grupo + " - " + fecha + " - " + hora + " - " + debito + " - " + credito + " - " + balance);
+                JOptionPane.showMessageDialog(this,"Usuario guardado correctamente.");
+                LimpiarCampos();
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Error al guardar el usuario: " + e.getMessage());
+        }
         
     }//GEN-LAST:event_BtGuardarActionPerformed
 
@@ -689,12 +732,22 @@ public class CatalogoCuentas extends javax.swing.JFrame {
             Nro_Cta.setText(Tabla_catalogo.getValueAt(fila, 0).toString());
             Descripcion_Cta.setText(Tabla_catalogo.getValueAt(fila, 1).toString());
             Tipo_Cta.setSelectedItem(Tabla_catalogo.getValueAt(fila, 2).toString());
-            Grupo_Cta.setSelectedItem(Tabla_catalogo.getValueAt(fila, 3).toString());
-            Debito_Acum_Cta.setText(Tabla_catalogo.getValueAt(fila, 4).toString());
-            Credito_Acum_Cta.setText(Tabla_catalogo.getValueAt(fila, 5).toString());
-            Balance_Cta.setText(Tabla_catalogo.getValueAt(fila, 6).toString());
-            Fecha_Creacion_Cta.setText(Tabla_catalogo.getValueAt(fila, 7).toString());
-            //ora_Creacion_Cta.setText(Tabla_catalogo.getValueAt(fila, 8).toString());Crear_modificar.setText("Modificando");
+            Nivel_Cta.setValue(Integer.parseInt(Tabla_catalogo.getValueAt(fila, 3).toString()));
+            Cta_Padre.setText(Tabla_catalogo.getValueAt(fila, 4).toString());
+            Grupo_Cta.setSelectedItem(Tabla_catalogo.getValueAt(fila, 5).toString().trim());
+            Debito_Acum_Cta.setText(Tabla_catalogo.getValueAt(fila, 6).toString());
+            Credito_Acum_Cta.setText(Tabla_catalogo.getValueAt(fila, 7).toString());
+            Balance_Cta.setText(Tabla_catalogo.getValueAt(fila, 8).toString());
+            Fecha_Creacion_Cta.setText(Tabla_catalogo.getValueAt(fila, 9).toString());
+            Hora_Creacion_Cta.setText(Tabla_catalogo.getValueAt(fila, 10).toString());
+            
+            Creando_modificando.setText("Modificando...");
+            String grupo = String.valueOf(Grupo_Cta.getSelectedItem());
+            if(grupo.equals("Activo") || grupo.equals("Costos") || grupo.equals("Gastos")){
+                Origen_Cta.setText("Débito");
+            }else{
+                Origen_Cta.setText("Crédito");
+            }
         }
 
     }//GEN-LAST:event_Tabla_catalogoMouseClicked
@@ -746,6 +799,8 @@ public class CatalogoCuentas extends javax.swing.JFrame {
                     datos[0], //numero
                     datos[1], //descripcion
                     datos[2], //tipo
+                    datos[3], //nivel
+                    datos[4], //padre
                     datos[5], //grupo
                     datos[8], //debito
                     datos[9], //credito
@@ -776,6 +831,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Descripcion_Cta.setText("");
         Tipo_Cta.setSelectedIndex(0);
         Nivel_Cta.setValue(0);
+        Origen_Cta.setText("");
         //cuenta padre
         Grupo_Cta.setSelectedIndex(0);
         Fecha_Creacion_Cta.setText(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
@@ -783,6 +839,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Balance_Cta.setText("0.00");
         Debito_Acum_Cta.setText("0.00");
         Credito_Acum_Cta.setText("0.00");
+        Creando_modificando.setText("Creando...");
         
     }
 
@@ -790,6 +847,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     private javax.swing.JTextField Balance_Cta;
     private javax.swing.JButton BtGuardar;
     private javax.swing.JButton BtVolver;
+    private javax.swing.JLabel Creando_modificando;
     private javax.swing.JTextField Credito_Acum_Cta;
     private javax.swing.JTextField Cta_Padre;
     private javax.swing.JTextField Debito_Acum_Cta;

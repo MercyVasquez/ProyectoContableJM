@@ -316,34 +316,42 @@
                                           <Component id="jLabel9" alignment="0" min="-2" pref="129" max="-2" attributes="0"/>
                                           <Component id="Fecha_Creacion_Cta" alignment="0" min="-2" pref="129" max="-2" attributes="0"/>
                                       </Group>
-                                      <EmptySpace min="-2" pref="35" max="-2" attributes="0"/>
                                       <Group type="103" groupAlignment="0" attributes="0">
-                                          <Component id="Hora_Creacion_Cta" min="-2" pref="165" max="-2" attributes="0"/>
-                                          <Component id="jLabel14" min="-2" max="-2" attributes="0"/>
                                           <Group type="102" attributes="0">
+                                              <EmptySpace min="-2" pref="35" max="-2" attributes="0"/>
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel4" min="-2" max="-2" attributes="0"/>
-                                                  <Component id="Descripcion_Cta" min="-2" pref="225" max="-2" attributes="0"/>
-                                                  <Component id="Cta_Padre" alignment="0" min="-2" pref="198" max="-2" attributes="0"/>
-                                              </Group>
-                                              <Group type="103" groupAlignment="0" attributes="0">
+                                                  <Component id="Hora_Creacion_Cta" min="-2" pref="165" max="-2" attributes="0"/>
+                                                  <Component id="jLabel14" min="-2" max="-2" attributes="0"/>
                                                   <Group type="102" attributes="0">
-                                                      <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
                                                       <Group type="103" groupAlignment="0" attributes="0">
-                                                          <Component id="jLabel3" min="-2" max="-2" attributes="0"/>
-                                                          <Component id="Nivel_Cta" min="-2" pref="85" max="-2" attributes="0"/>
+                                                          <Component id="jLabel4" min="-2" max="-2" attributes="0"/>
+                                                          <Component id="Descripcion_Cta" min="-2" pref="225" max="-2" attributes="0"/>
+                                                          <Component id="Cta_Padre" alignment="0" min="-2" pref="198" max="-2" attributes="0"/>
+                                                      </Group>
+                                                      <Group type="103" groupAlignment="0" attributes="0">
+                                                          <Group type="102" attributes="0">
+                                                              <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
+                                                              <Group type="103" groupAlignment="0" attributes="0">
+                                                                  <Component id="jLabel3" min="-2" max="-2" attributes="0"/>
+                                                                  <Component id="Nivel_Cta" min="-2" pref="85" max="-2" attributes="0"/>
+                                                              </Group>
+                                                          </Group>
+                                                          <Group type="102" alignment="1" attributes="0">
+                                                              <EmptySpace min="-2" pref="7" max="-2" attributes="0"/>
+                                                              <Component id="Grupo_Cta" min="-2" pref="110" max="-2" attributes="0"/>
+                                                          </Group>
                                                       </Group>
                                                   </Group>
-                                                  <Group type="102" alignment="1" attributes="0">
-                                                      <EmptySpace min="-2" pref="7" max="-2" attributes="0"/>
-                                                      <Component id="Grupo_Cta" min="-2" pref="110" max="-2" attributes="0"/>
+                                                  <Group type="102" attributes="0">
+                                                      <Component id="jLabel10" min="-2" max="-2" attributes="0"/>
+                                                      <EmptySpace min="-2" pref="155" max="-2" attributes="0"/>
+                                                      <Component id="jLabel12" min="-2" max="-2" attributes="0"/>
                                                   </Group>
                                               </Group>
                                           </Group>
-                                          <Group type="102" attributes="0">
-                                              <Component id="jLabel10" min="-2" max="-2" attributes="0"/>
-                                              <EmptySpace min="-2" pref="155" max="-2" attributes="0"/>
-                                              <Component id="jLabel12" min="-2" max="-2" attributes="0"/>
+                                          <Group type="102" alignment="0" attributes="0">
+                                              <EmptySpace type="separate" max="-2" attributes="0"/>
+                                              <Component id="Creando_modificando" min="-2" pref="88" max="-2" attributes="0"/>
                                           </Group>
                                       </Group>
                                   </Group>
@@ -381,7 +389,10 @@
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" attributes="0">
                               <EmptySpace min="-2" pref="21" max="-2" attributes="0"/>
-                              <Component id="jLabel1" min="-2" max="-2" attributes="0"/>
+                              <Group type="103" groupAlignment="3" attributes="0">
+                                  <Component id="jLabel1" alignment="3" min="-2" max="-2" attributes="0"/>
+                                  <Component id="Creando_modificando" alignment="3" min="-2" max="-2" attributes="0"/>
+                              </Group>
                               <EmptySpace min="-2" pref="3" max="-2" attributes="0"/>
                               <Component id="jLabel11" min="-2" max="-2" attributes="0"/>
                               <EmptySpace type="unrelated" max="-2" attributes="0"/>
@@ -484,14 +495,13 @@
             <Component class="javax.swing.JComboBox" name="Grupo_Cta">
               <Properties>
                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                  <StringArray count="7">
-                    <StringItem index="0" value="Elige:"/>
-                    <StringItem index="1" value="Activo "/>
-                    <StringItem index="2" value="Pasivo"/>
-                    <StringItem index="3" value="Capital"/>
-                    <StringItem index="4" value="Ingresos"/>
-                    <StringItem index="5" value="Costos"/>
-                    <StringItem index="6" value="Gastos"/>
+                  <StringArray count="6">
+                    <StringItem index="0" value="Activo"/>
+                    <StringItem index="1" value="Pasivo"/>
+                    <StringItem index="2" value="Capital"/>
+                    <StringItem index="3" value="Ingresos"/>
+                    <StringItem index="4" value="Costos"/>
+                    <StringItem index="5" value="Gastos"/>
                   </StringArray>
                 </Property>
               </Properties>
@@ -526,9 +536,6 @@
             <Component class="javax.swing.JTextField" name="Descripcion_Cta">
             </Component>
             <Component class="javax.swing.JTextField" name="Cta_Padre">
-              <Properties>
-                <Property name="editable" type="boolean" value="false"/>
-              </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel12">
               <Properties>
@@ -541,10 +548,9 @@
             <Component class="javax.swing.JComboBox" name="Tipo_Cta">
               <Properties>
                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                  <StringArray count="3">
-                    <StringItem index="0" value="Elige:"/>
-                    <StringItem index="1" value="General"/>
-                    <StringItem index="2" value="Detalle"/>
+                  <StringArray count="2">
+                    <StringItem index="0" value="General"/>
+                    <StringItem index="1" value="Detalle"/>
                   </StringArray>
                 </Property>
               </Properties>
@@ -647,8 +653,8 @@
                       <Group type="102" alignment="0" attributes="0">
                           <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
                           <Component id="jLabel18" min="-2" max="-2" attributes="0"/>
-                          <EmptySpace pref="72" max="32767" attributes="0"/>
-                          <Component id="Balance_Cta" min="-2" pref="127" max="-2" attributes="0"/>
+                          <EmptySpace pref="56" max="32767" attributes="0"/>
+                          <Component id="Balance_Cta" min="-2" pref="143" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                       </Group>
                   </Group>
@@ -687,7 +693,9 @@
                       <Color blue="ff" green="ff" red="ff" type="rgb"/>
                     </Property>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
-                      <Border info="null"/>
+                      <Border info="org.netbeans.modules.form.compat2.border.SoftBevelBorderInfo">
+                        <BevelBorder/>
+                      </Border>
                     </Property>
                   </Properties>
                 </Component>
@@ -713,6 +721,14 @@
                   <Color blue="33" green="33" red="33" type="rgb"/>
                 </Property>
                 <Property name="text" type="java.lang.String" value="Campos obligatorios"/>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="Creando_modificando">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1"/>
+                </Property>
+                <Property name="text" type="java.lang.String" value="Creando..."/>
               </Properties>
             </Component>
           </SubComponents>
@@ -866,10 +882,12 @@
                       <Color blue="66" green="66" red="0" type="rgb"/>
                     </Property>
                     <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-                      <Table columnCount="9" rowCount="4">
+                      <Table columnCount="11" rowCount="4">
                         <Column editable="true" title="No. Cuenta" type="java.lang.Object"/>
                         <Column editable="true" title="Descripcion" type="java.lang.Object"/>
                         <Column editable="true" title="Tipo" type="java.lang.Object"/>
+                        <Column editable="true" title="Nivel" type="java.lang.Object"/>
+                        <Column editable="true" title="Padre" type="java.lang.Object"/>
                         <Column editable="true" title="Grupo" type="java.lang.Object"/>
                         <Column editable="true" title="Debito" type="java.lang.Object"/>
                         <Column editable="true" title="Credito" type="java.lang.Object"/>

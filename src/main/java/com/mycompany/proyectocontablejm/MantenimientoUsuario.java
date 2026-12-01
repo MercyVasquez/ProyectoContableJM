@@ -328,6 +328,10 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No dejar nada vacio.");
             return;
         }
+        if (!apellido.matches("[\\p{L} ]+") || !nombre.matches("[\\p{L} ]+")) {
+            JOptionPane.showMessageDialog(this, "El nombre y el apellido solo pueden contener letras.");
+            return;
+        }
 
         //guardar en txt
         File archivo = new File("./GuardadoDatos/Usuarios.txt");
@@ -365,7 +369,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
         
         if (usuario.isEmpty() || password.isEmpty() || nivel.isEmpty() || 
             nombre.isEmpty() || apellido.isEmpty() || correo.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Lo lleno con to' vacio?\nLlenalo");
+            JOptionPane.showMessageDialog(this, "Favor completar todos los campos.");
             return;
         }
         File archivo = new File("./GuardadoDatos/Usuarios.txt");
