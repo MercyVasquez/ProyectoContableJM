@@ -10,6 +10,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.ArrayList;
 import java.util.Scanner;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -183,6 +184,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Grupo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Activo", "Pasivo", "Capital", "Ingresos", "Costos", "Gastos" }));
         Grupo_Cta.addActionListener(this::Grupo_CtaActionPerformed);
 
+        Nro_Cta.setText("0");
         Nro_Cta.setToolTipText("");
         Nro_Cta.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         Nro_Cta.addActionListener(this::Nro_CtaActionPerformed);
@@ -190,10 +192,14 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jLabel10.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel10.setText("Cuenta padre:");
 
+        Cta_Padre.setEditable(false);
+
         jLabel12.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel12.setText("Grupo:");
 
         Tipo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "General", "Detalle" }));
+
+        Nivel_Cta.setModel(new javax.swing.SpinnerNumberModel(0, 0, 6, 1));
 
         Origen_Cta.setEditable(false);
 
@@ -466,7 +472,15 @@ public class CatalogoCuentas extends javax.swing.JFrame {
             new String [] {
                 "No. Cuenta", "Descripcion", "Tipo", "Nivel", "Padre", "Grupo", "Debito", "Credito", "Balance", "Fecha", "Hora"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         Tabla_catalogo.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 Tabla_catalogoMouseClicked(evt);
@@ -662,15 +676,44 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     }//GEN-LAST:event_MmUsuario1ActionPerformed
 
     private void Nro_CtaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Nro_CtaActionPerformed
-        
+         AutocompletadoCtaPadre();        
     }//GEN-LAST:event_Nro_CtaActionPerformed
 
     private void Grupo_CtaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Grupo_CtaActionPerformed
-        String grupo = String.valueOf(Grupo_Cta.getSelectedItem());
-        if(grupo.equals("Activo") || grupo.equals("Costos") || grupo.equals("Gastos")){
+        String grupo = String.valueOf(Grupo_Cta.getSelectedItem()).trim();
+        if (grupo.equals("Activo") || grupo.equals("Costos") || grupo.equals("Gastos")) {
             Origen_Cta.setText("Débito");
-        }else{
+        } else {
             Origen_Cta.setText("Crédito");
+        }
+
+        if (Creando_modificando.getText().equals("Creando...")) {
+            switch (grupo) {
+                case "Activo":
+                    Nro_Cta.setText("1");
+                    break;
+                case "Pasivo":
+                    Nro_Cta.setText("2");
+                    break;
+                case "Capital":
+                    Nro_Cta.setText("3");
+                    break;
+                case "Ingresos":
+                    Nro_Cta.setText("4");
+                    break;
+                case "Gastos":
+                    Nro_Cta.setText("5");
+                    break;
+                case "Costos":
+                    Nro_Cta.setText("6");
+                    break;
+                default:
+                    Nro_Cta.setText("");
+                    Origen_Cta.setText("");
+                    break;
+            }
+        
+            AutocompletadoCtaPadre();
         }
     }//GEN-LAST:event_Grupo_CtaActionPerformed
 
@@ -686,34 +729,53 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         String debito = Debito_Acum_Cta.getText();
         String credito = Credito_Acum_Cta.getText();
         String balance = Balance_Cta.getText();
-        
-        
-        File archivo = new File("./GuardadoDatos/CatalogoCuentas.txt");
-        
+        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        ArrayList<String> lineas = new ArrayList<>();
+        boolean encontrado = false;
         try {
             if (archivo.exists()) {
                 BufferedReader br = new BufferedReader(new FileReader(archivo));
                 String linea;
                 while ((linea = br.readLine()) != null) {
-                    String[] datos = linea.split(" - ");
+                    if (linea.trim().isEmpty()) continue;
+                    String[] datos = linea.split(" - ", -1);
                     if (datos[0].trim().equalsIgnoreCase(NoCuenta)) {
-                        br.close();
-                        JOptionPane.showMessageDialog(this,"Esta cuenta ya existe.","Error",JOptionPane.ERROR_MESSAGE);
-                        return;
+                        lineas.add(datos[0] + " - " + Descripcion + " - " + Tipo + " - " + Nivel
+                        + " - " + CtaPadre + " - " + Grupo + " - " + fecha + " - " + hora
+                        + " - " + debito + " - " + credito + " - " + balance);
+                        encontrado = true;
+                    } else{
+                        lineas.add(linea);
                     }
+                }
+                br.close();
+            } // Si no existe, agrega la cuenta nueva
+    
+            if (!encontrado) {
+                         lineas.add(NoCuenta+ " - " + Descripcion + " - " + Tipo + " - " + Nivel
+                        + " - " + CtaPadre + " - " + Grupo + " - " + fecha + " - " + hora
+                        + " - " + debito + " - " + credito + " - " + balance);
+            } // Guarda todas las cuentas
+    
+            try (PrintWriter pw = new PrintWriter(new FileWriter(archivo, false))) {
+                for (String l : lineas) {
+                    pw.println(l);
+                }
+                if (pw.checkError()) {
+                    throw new IOException("Error al escribir el archivo.");
+                }
             }
-            br.close();
+    
+            if (encontrado) {
+                JOptionPane.showMessageDialog(this, "Cuenta modificada correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Cuenta guardada correctamente.");
             }
-            try (FileWriter fw = new FileWriter(archivo, true);PrintWriter pw = new PrintWriter(fw)) {
-                pw.println(NoCuenta + " - " + Descripcion + " - " + Tipo + " - " + Nivel + " - " + CtaPadre 
-                + " - " + Grupo + " - " + fecha + " - " + hora + " - " + debito + " - " + credito + " - " + balance);
-                JOptionPane.showMessageDialog(this,"Usuario guardado correctamente.");
-                LimpiarCampos();
-            }
+            LimpiarCampos();
+            cargarTabla();
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this,"Error al guardar el usuario: " + e.getMessage());
-        }
-        
+            JOptionPane.showMessageDialog(this, "Error al guardar la cuenta: " + e.getMessage());
+        }    
     }//GEN-LAST:event_BtGuardarActionPerformed
 
     private void Debito_Acum_CtaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Debito_Acum_CtaKeyReleased
@@ -824,7 +886,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Tipo_Cta.setSelectedIndex(0);
         Nivel_Cta.setValue(0);
         Origen_Cta.setText("");
-        //cuenta padre
+        Cta_Padre.setText("");
         Grupo_Cta.setSelectedIndex(0);
         Fecha_Creacion_Cta.setText(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         Hora_Creacion_Cta.setText(java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
@@ -833,6 +895,22 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Credito_Acum_Cta.setText("0.00");
         Creando_modificando.setText("Creando...");
         
+    }
+    private void AutocompletadoCtaPadre(){
+        String NoCuenta = Nro_Cta.getText().trim();
+        String padre = "0";
+        int nivel = 1;
+        for (int i = 0; i < Tabla_catalogo.getRowCount(); i++) {
+            String cuenta = Tabla_catalogo.getValueAt(i, 0).toString();
+            String tipo = Tabla_catalogo.getValueAt(i, 2).toString();
+            if (NoCuenta.startsWith(cuenta) && !NoCuenta.equals(cuenta) && tipo.equals("General") && (padre.equals("0") || cuenta.length() > padre.length())) {
+                padre = cuenta;
+                nivel = Integer.parseInt(
+                    Tabla_catalogo.getValueAt(i, 3).toString()) + 1;
+            }
+        }
+        Cta_Padre.setText(padre);
+        Nivel_Cta.setValue(nivel);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

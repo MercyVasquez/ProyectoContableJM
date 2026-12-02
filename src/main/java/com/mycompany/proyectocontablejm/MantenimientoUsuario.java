@@ -81,7 +81,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
 
         jLabel1.setFont(new java.awt.Font("Bahnschrift", 1, 16)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(0, 69, 65));
-        jLabel1.setText("Usser");
+        jLabel1.setText("User");
 
         MUsuario.setFont(new java.awt.Font("Bahnschrift", 0, 14)); // NOI18N
         MUsuario.setBorder(null);
