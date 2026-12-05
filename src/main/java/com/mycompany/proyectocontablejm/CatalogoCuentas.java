@@ -193,6 +193,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jLabel10.setText("Cuenta padre:");
 
         Cta_Padre.setEditable(false);
+        Cta_Padre.addActionListener(this::Cta_PadreActionPerformed);
 
         jLabel12.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         jLabel12.setText("Grupo:");
@@ -821,6 +822,10 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     private void BtVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtVolverActionPerformed
         this.dispose();
     }//GEN-LAST:event_BtVolverActionPerformed
+
+    private void Cta_PadreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Cta_PadreActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_Cta_PadreActionPerformed
 
     /**
      * @param args the command line arguments
