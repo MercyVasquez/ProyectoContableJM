@@ -29,9 +29,10 @@ public PanelInfo(String nivel) {
         bnCatalogo.setEnabled(true);
     } else {
         MmUsuario.setEnabled(false);
-        MnTransacciones.setEnabled(false);
+        jButton10.setEnabled(false);
         bnUsuario.setEnabled(false);
-        bnTransaccion.setEnabled(false);
+        jButton10.setEnabled(false);
+        BtCatalogo.setEnabled(false);
         bnCatalogo.setEnabled(false);
     }
 }
@@ -229,6 +230,7 @@ public PanelInfo(String nivel) {
         bnCatalogo.setFont(new java.awt.Font("Bahnschrift", 0, 14)); // NOI18N
         bnCatalogo.setForeground(new java.awt.Color(255, 255, 255));
         bnCatalogo.setText("Catalogo de cuentas");
+        bnCatalogo.addActionListener(this::bnCatalogoActionPerformed);
 
         jButton3.setBackground(new java.awt.Color(0, 69, 65));
         jButton3.setFont(new java.awt.Font("Bahnschrift", 0, 14)); // NOI18N
@@ -552,6 +554,11 @@ public PanelInfo(String nivel) {
         CatalogoCuentas panel = new CatalogoCuentas();
         panel.setVisible(true);
     }//GEN-LAST:event_jMenuItem2ActionPerformed
+
+    private void bnCatalogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bnCatalogoActionPerformed
+        CatalogoCuentas panel = new CatalogoCuentas();
+        panel.setVisible(true);
+    }//GEN-LAST:event_bnCatalogoActionPerformed
 
     /**
      * @param args the command line arguments

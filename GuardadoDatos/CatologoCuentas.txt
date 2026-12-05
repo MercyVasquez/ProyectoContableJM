@@ -184,4 +184,3 @@
 54 - Impuestos Sobre la Utilidades - General - 2 - 5 - Gastos - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 5401 - Impuetos Sobre la Renta - Detalle - 3 - 54 - Gastos - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 5402 - Diferencia - Detalle - 3 - 53 - Gastos - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-1109 - djkjdkd - General - 1 - 11 - Activo - 01/12/2026 - 20:52:02 - 0.00 - 0.00 - 0.00

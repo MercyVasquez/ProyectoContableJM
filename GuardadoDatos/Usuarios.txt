@@ -3,3 +3,4 @@ AdminJenni - 1234 - Admin - Jennifer - Garcia - jenni@gmail.com
 NormalMercy - 1234 - Normal - Mercy - Vasquez - mercy@gmail.com
 NormalJenni - 1234 - Normal - Jennifer - Garcia - jenni@gmail.com
 chipito - 12345678 - Admin - chupa - pito - 
+luisillo - pillo - Normal - luisillo - pillo - 

@@ -13,6 +13,7 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Scanner;
 import javax.swing.JOptionPane;
+import javax.swing.JSpinner;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -33,7 +34,6 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Hora_Creacion_Cta.setText(java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
         Balance_Cta.setText("0.00");
         Balance_Cta.setEnabled(false);
-            
     }
 
     /**
@@ -200,6 +200,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Tipo_Cta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "General", "Detalle" }));
 
         Nivel_Cta.setModel(new javax.swing.SpinnerNumberModel(0, 0, 6, 1));
+        Nivel_Cta.setEnabled(false);
 
         Origen_Cta.setEditable(false);
 
@@ -369,7 +370,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(Descripcion_Cta, javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(Nivel_Cta, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(Nivel_Cta, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(Nro_Cta, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(24, 24, 24)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -729,10 +730,11 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         String debito = Debito_Acum_Cta.getText();
         String credito = Credito_Acum_Cta.getText();
         String balance = Balance_Cta.getText();
+        
         File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
         ArrayList<String> lineas = new ArrayList<>();
         boolean encontrado = false;
-        try {
+        try { // aqui empieza modificado
             if (archivo.exists()) {
                 BufferedReader br = new BufferedReader(new FileReader(archivo));
                 String linea;
@@ -749,13 +751,13 @@ public class CatalogoCuentas extends javax.swing.JFrame {
                     }
                 }
                 br.close();
-            } // Si no existe, agrega la cuenta nueva
+            } // aqui termina modificado
     
-            if (!encontrado) {
+            if (!encontrado) { //aqui empieza guardado si ni existe
                          lineas.add(NoCuenta+ " - " + Descripcion + " - " + Tipo + " - " + Nivel
                         + " - " + CtaPadre + " - " + Grupo + " - " + fecha + " - " + hora
                         + " - " + debito + " - " + credito + " - " + balance);
-            } // Guarda todas las cuentas
+            } // aqui termina guardado
     
             try (PrintWriter pw = new PrintWriter(new FileWriter(archivo, false))) {
                 for (String l : lineas) {
@@ -791,7 +793,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void Tabla_catalogoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Tabla_catalogoMouseClicked
-        int fila = Tabla_catalogo.getSelectedRow();
+        int fila = Tabla_catalogo.getSelectedRow(); //codigo que me autorrellena las casillas si toco la tabla
         if (fila != -1) {
             Nro_Cta.setText(Tabla_catalogo.getValueAt(fila, 0).toString());
             Descripcion_Cta.setText(Tabla_catalogo.getValueAt(fila, 1).toString());
@@ -896,7 +898,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Creando_modificando.setText("Creando...");
         
     }
-    private void AutocompletadoCtaPadre(){
+    private void AutocompletadoCtaPadre(){//autocompletado de la cuenta padre y el nivel
         String NoCuenta = Nro_Cta.getText().trim();
         String padre = "0";
         int nivel = 1;
