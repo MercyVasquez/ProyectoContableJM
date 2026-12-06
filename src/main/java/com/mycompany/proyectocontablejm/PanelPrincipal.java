@@ -23,15 +23,25 @@ import javax.swing.plaf.basic.BasicMenuBarUI;
 public class PanelPrincipal extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger =
         java.util.logging.Logger.getLogger(PanelPrincipal.class.getName());
-
+    private String nivel;
     private final Color AZUL = new Color(29, 67, 199);
     private final Color AZUL_OSCURO = new Color(18, 48, 126);
     private final Color AMARILLO = new Color(255, 210, 71);
     private final Color GRIS_TEXTO = new Color(100, 112, 140);
 
-    public PanelPrincipal() {
+    public PanelPrincipal(String nivel)  {
         initComponents();
         decorarPantalla();
+        this.nivel = nivel;
+    if (nivel != null && nivel.equalsIgnoreCase("Admin")) {
+        MmUsuario.setEnabled(true);
+        MmCatalogo.setEnabled(true);
+        MmCierrediario.setEnabled(true);
+    } else {
+        MmUsuario.setEnabled(false);
+        MmCatalogo.setEnabled(false);
+        MmCierrediario.setEnabled(false);
+    }
     }
 
     private void decorarPantalla() {
@@ -297,12 +307,11 @@ Image imagen = escalarAltaCalidad(
         jMenuBar1 = new javax.swing.JMenuBar();
         MMantenimiento = new javax.swing.JMenu();
         MmUsuario = new javax.swing.JMenuItem();
-        jMenuItem2 = new javax.swing.JMenuItem();
+        MmCatalogo = new javax.swing.JMenuItem();
         jMenu2 = new javax.swing.JMenu();
         MnTransacciones = new javax.swing.JMenuItem();
         jMenu4 = new javax.swing.JMenu();
-        jMenuItem4 = new javax.swing.JMenuItem();
-        jMenuItem5 = new javax.swing.JMenuItem();
+        MmCierrediario = new javax.swing.JMenuItem();
         jMenu5 = new javax.swing.JMenu();
         jMenuItem6 = new javax.swing.JMenuItem();
         jMenuItem7 = new javax.swing.JMenuItem();
@@ -337,26 +346,24 @@ Image imagen = escalarAltaCalidad(
         MmUsuario.addActionListener(this::MmUsuarioActionPerformed);
         MMantenimiento.add(MmUsuario);
 
-        jMenuItem2.setText("Catalogo de cuentas");
-        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
-        MMantenimiento.add(jMenuItem2);
+        MmCatalogo.setText("Catalogo de cuentas");
+        MmCatalogo.addActionListener(this::MmCatalogoActionPerformed);
+        MMantenimiento.add(MmCatalogo);
 
         jMenuBar1.add(MMantenimiento);
 
         jMenu2.setText("Movimiento");
 
         MnTransacciones.setText("Transacciones");
+        MnTransacciones.addActionListener(this::MnTransaccionesActionPerformed);
         jMenu2.add(MnTransacciones);
 
         jMenuBar1.add(jMenu2);
 
         jMenu4.setText("Procesos");
 
-        jMenuItem4.setText("Cierre diario");
-        jMenu4.add(jMenuItem4);
-
-        jMenuItem5.setText("Cierre fiscal");
-        jMenu4.add(jMenuItem5);
+        MmCierrediario.setText("Cierre diario");
+        jMenu4.add(MmCierrediario);
 
         jMenuBar1.add(jMenu4);
 
@@ -387,14 +394,19 @@ Image imagen = escalarAltaCalidad(
     }// </editor-fold>//GEN-END:initComponents
 
     private void MmUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuarioActionPerformed
-        MantenimientoUsuario user = new MantenimientoUsuario();
+        MantenimientoUsuario user = new MantenimientoUsuario(nivel);
         user.setVisible(true);
     }//GEN-LAST:event_MmUsuarioActionPerformed
 
-    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+    private void MmCatalogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCatalogoActionPerformed
         CatalogoCuentas panel = new CatalogoCuentas();
         panel.setVisible(true);
-    }//GEN-LAST:event_jMenuItem2ActionPerformed
+    }//GEN-LAST:event_MmCatalogoActionPerformed
+
+    private void MnTransaccionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnTransaccionesActionPerformed
+        Ptransaccion transaccion = new Ptransaccion();
+        transaccion.setVisible(true);
+    }//GEN-LAST:event_MnTransaccionesActionPerformed
 
     /**
      * @param args the command line arguments
@@ -418,11 +430,13 @@ Image imagen = escalarAltaCalidad(
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new PanelPrincipal().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new PanelInfo("Admin").setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenu MMantenimiento;
+    private javax.swing.JMenuItem MmCatalogo;
+    private javax.swing.JMenuItem MmCierrediario;
     private javax.swing.JMenuItem MmUsuario;
     private javax.swing.JMenuItem MnTransacciones;
     private javax.swing.JLabel jLabel1;
@@ -430,9 +444,6 @@ Image imagen = escalarAltaCalidad(
     private javax.swing.JMenu jMenu4;
     private javax.swing.JMenu jMenu5;
     private javax.swing.JMenuBar jMenuBar1;
-    private javax.swing.JMenuItem jMenuItem2;
-    private javax.swing.JMenuItem jMenuItem4;
-    private javax.swing.JMenuItem jMenuItem5;
     private javax.swing.JMenuItem jMenuItem6;
     private javax.swing.JMenuItem jMenuItem7;
     private javax.swing.JPanel jPanel1;

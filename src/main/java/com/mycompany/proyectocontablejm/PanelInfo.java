@@ -518,8 +518,8 @@ public PanelInfo(String nivel) {
     }// </editor-fold>//GEN-END:initComponents
 
     private void MmUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuarioActionPerformed
-        MantenimientoUsuario user = new MantenimientoUsuario();
-        user.setVisible(true);
+        //MantenimientoUsuario user = new MantenimientoUsuario(nivel);
+        //user.setVisible(true);
     }//GEN-LAST:event_MmUsuarioActionPerformed
 
     private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
@@ -539,8 +539,8 @@ public PanelInfo(String nivel) {
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void bnUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bnUsuarioActionPerformed
-        MantenimientoUsuario user = new MantenimientoUsuario();
-        user.setVisible(true);
+        //MantenimientoUsuario user = new MantenimientoUsuario();
+        //user.setVisible(true);
         
         
     }//GEN-LAST:event_bnUsuarioActionPerformed

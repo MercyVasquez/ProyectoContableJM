@@ -29,7 +29,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(
                     CatalogoCuentas.class.getName()
             );
-
+    private String nivel;
     private final Color AZUL = new Color(29, 67, 199);
     private final Color AZUL_OSCURO = new Color(18, 48, 126);
     private final Color AZUL_HOVER = new Color(48, 90, 220);
@@ -43,7 +43,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     public CatalogoCuentas() {
         initComponents();
         cargarTabla();
-
+        this.nivel = nivel;
         Fecha_Creacion_Cta.setText(
                 java.time.LocalDate.now().format(
                         java.time.format.DateTimeFormatter.ofPattern(
@@ -107,7 +107,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
 
         JMenuItem inicio = crearOpcion("Panel principal");
         inicio.addActionListener(evt -> {
-            PanelPrincipal ventana = new PanelPrincipal();
+            PanelPrincipal ventana = new PanelPrincipal(nivel);
             ventana.setLocationRelativeTo(this);
             ventana.setVisible(true);
             dispose();
@@ -116,7 +116,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         JMenuItem usuarios = crearOpcion("Usuarios");
         usuarios.addActionListener(evt -> {
             MantenimientoUsuario ventana =
-                    new MantenimientoUsuario();
+                    new MantenimientoUsuario(nivel);
 
             ventana.setLocationRelativeTo(this);
             ventana.setVisible(true);
@@ -1695,6 +1695,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         Debito_Acum_Cta.setText("0.00");
         Credito_Acum_Cta.setText("0.00");
         Creando_modificando.setText("Creando...");
+        
         
     }
     private void AutocompletadoCtaPadre(){//autocompletado de la cuenta padre y el nivel

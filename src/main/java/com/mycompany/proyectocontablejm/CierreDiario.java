@@ -39,10 +39,11 @@ public class CierreDiario extends javax.swing.JFrame {
     private final Color BORDE = new Color(168, 196, 235);
     private final Font FUENTE = new Font("Bahnschrift", Font.PLAIN, 16);
     private final Font FUENTE_NEGRITA = new Font("Bahnschrift", Font.BOLD, 16);
-
+    private String nivel;
     public CierreDiario() {
         initComponents();
         decorarPantalla();
+        this.nivel = nivel;
     }
 
     private void decorarPantalla() {
@@ -498,7 +499,7 @@ public class CierreDiario extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void MmUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuarioActionPerformed
-        MantenimientoUsuario user = new MantenimientoUsuario();
+        MantenimientoUsuario user = new MantenimientoUsuario(nivel);
         user.setVisible(true);
     }//GEN-LAST:event_MmUsuarioActionPerformed
 

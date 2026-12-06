@@ -34,12 +34,13 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
     private final Color FONDO = new Color(246, 249, 255);
     private final Color CORAL = new Color(232, 92, 103);
     private final Color BORDE = new Color(151, 190, 255);
-
+    private String nivel;
     private JPanel barraSuperior;
 
-    public MantenimientoUsuario() {
+    public MantenimientoUsuario(String nivel) {
         initComponents();
         decorarVentana();
+        this.nivel = nivel;
     }
 
     private void decorarVentana() {
@@ -81,7 +82,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
 
         JMenuItem inicio = crearOpcion("Panel principal");
         inicio.addActionListener(evt -> {
-            PanelPrincipal ventana = new PanelPrincipal();
+            PanelPrincipal ventana = new PanelPrincipal(nivel);
             ventana.setLocationRelativeTo(this);
             ventana.setVisible(true);
             dispose();
@@ -1038,7 +1039,7 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MantenimientoUsuario().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new MantenimientoUsuario("Admin").setVisible(true));
     }
     
     private void limpiarCampos() {

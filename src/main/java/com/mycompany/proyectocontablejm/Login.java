@@ -2,6 +2,10 @@ package com.mycompany.proyectocontablejm;
 
 import com.mycompany.proyectocontablejm.PanelInfo;
 import java.awt.*;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -207,24 +211,20 @@ public class Login extends javax.swing.JFrame {
     }
 
     private void estiloCampo(JTextField campo) {
-        campo.setUI(
-                new javax.swing.plaf.basic.BasicTextFieldUI()
-        );
-
+        if (campo instanceof JPasswordField) {
+            campo.setUI(new javax.swing.plaf.basic.BasicPasswordFieldUI());
+            ((JPasswordField) campo).setEchoChar('\u2022');
+        } else {
+            campo.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());
+        }
         campo.setFont(new Font("Bahnschrift", Font.PLAIN, 17));
         campo.setForeground(AZUL_OSCURO);
         campo.setCaretColor(AZUL_OSCURO);
         campo.setBackground(new Color(246, 250, 255));
         campo.setOpaque(true);
         campo.setPreferredSize(new Dimension(365, 52));
-
         campo.setBorder(
-                new RoundedBorder(
-                        new Color(185, 202, 230),
-                        13,
-                        2
-                )
-        );
+            new RoundedBorder(new Color(185, 202, 230),13,2));
     }
 
     private void estiloBoton(
@@ -381,11 +381,11 @@ public class Login extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         Usuario = new javax.swing.JTextField();
-        Contrasena = new javax.swing.JTextField();
         jSeparator1 = new javax.swing.JSeparator();
         jSeparator2 = new javax.swing.JSeparator();
         BLogin = new javax.swing.JButton();
         BSalir = new javax.swing.JButton();
+        Contrasena = new javax.swing.JPasswordField();
 
         menu1.setLabel("File");
         menuBar1.add(menu1);
@@ -453,9 +453,6 @@ public class Login extends javax.swing.JFrame {
         Usuario.setBorder(null);
         Usuario.addActionListener(this::UsuarioActionPerformed);
 
-        Contrasena.setBackground(new java.awt.Color(0, 0, 0, 0));
-        Contrasena.setBorder(null);
-
         jSeparator1.setForeground(new java.awt.Color(0, 0, 0));
 
         jSeparator2.setBackground(new java.awt.Color(0, 0, 0));
@@ -465,9 +462,13 @@ public class Login extends javax.swing.JFrame {
         BLogin.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         BLogin.setForeground(new java.awt.Color(255, 255, 255));
         BLogin.setText("Login");
+        BLogin.addActionListener(this::BLoginActionPerformed);
 
         BSalir.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         BSalir.setText("Salir");
+        BSalir.addActionListener(this::BSalirActionPerformed);
+
+        Contrasena.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -487,10 +488,10 @@ public class Login extends javax.swing.JFrame {
                                 .addComponent(BSalir, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 76, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(Contrasena)
                             .addComponent(jSeparator1)
                             .addComponent(jSeparator2)
-                            .addComponent(Usuario, javax.swing.GroupLayout.Alignment.TRAILING))))
+                            .addComponent(Usuario, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(Contrasena))))
                 .addContainerGap(34, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -506,9 +507,9 @@ public class Login extends javax.swing.JFrame {
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(23, 23, 23)
                 .addComponent(jLabel4)
-                .addGap(18, 18, 18)
-                .addComponent(Contrasena, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(Contrasena, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(51, 51, 51)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -556,6 +557,58 @@ public class Login extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_UsuarioActionPerformed
 
+    private void BLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BLoginActionPerformed
+        String login = Usuario.getText().trim();
+        String pass = new String(Contrasena.getPassword()).trim();
+        boolean encontrado = false;
+        String nivel = "";
+
+        File archivo = new File("./GuardadoDatos/Usuarios.txt");
+        
+        try {
+            if (!archivo.exists()) {archivo.createNewFile();}
+
+            try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
+                String linea;
+                
+                while ((linea = lector.readLine()) != null) {
+                    
+                    System.out.println("Línea leída: " + linea);
+                    
+                    if (linea.trim().isEmpty()) continue;
+                    
+                    String[] partes = linea.split("\\s*-\\s*", -1);
+                    
+                    if (partes.length >= 3
+                            && partes[0].trim().equalsIgnoreCase(login)
+                            && partes[1].trim().equals(pass)) {
+                        
+                        encontrado = true;
+                        nivel = partes[2].trim();
+                        break;
+                    }
+                }           }
+
+        if (encontrado) {
+            JOptionPane.showMessageDialog(this, "Hola, bienvenido");
+            PanelPrincipal panel = new PanelPrincipal(nivel);
+            panel.setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "El usuario y/o la contraseña no existen");
+            Usuario.setText("");
+            Contrasena.setText("");
+            Usuario.requestFocus();
+        }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Error leyendo el archivo: " + e.getMessage());
+        }
+    }//GEN-LAST:event_BLoginActionPerformed
+
+    private void BSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BSalirActionPerformed
+        System.exit(0);
+    }//GEN-LAST:event_BSalirActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -584,7 +637,7 @@ public class Login extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BLogin;
     private javax.swing.JButton BSalir;
-    private javax.swing.JTextField Contrasena;
+    private javax.swing.JPasswordField Contrasena;
     private javax.swing.JPanel Derecha;
     private javax.swing.JTextField Usuario;
     private javax.swing.JLabel jLabel1;
