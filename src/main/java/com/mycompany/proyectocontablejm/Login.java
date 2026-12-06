@@ -1,31 +1,364 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
-package proyectocontablejm;
+package com.mycompany.proyectocontablejm;
 
 import com.mycompany.proyectocontablejm.PanelInfo;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import javax.swing.JOptionPane;
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.border.AbstractBorder;
+import javax.swing.plaf.basic.BasicButtonUI;
 
-/**
- *
- * @author 2723g
- */
 public class Login extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
 
-    /**
-     * Creates new form Login
-     */
+    private static final java.util.logging.Logger logger =
+            java.util.logging.Logger.getLogger(Login.class.getName());
+
+    private final Color AZUL = new Color(29, 67, 199);
+    private final Color AZUL_OSCURO = new Color(18, 48, 126);
+    private final Color AMARILLO = new Color(255, 210, 71);
+    private final Color GRIS_TEXTO = new Color(99, 112, 140);
+
     public Login() {
-        initComponents();
+    initComponents();
+    cargarLogo();
+    decorarLogin();
+}
+    private void cargarLogo() {
+    java.net.URL ruta = getClass().getResource(
+            "/com/mycompany/proyectocontablejm/JMLogo.png"
+    );
+
+    if (ruta == null) {
+        ruta = getClass().getResource("/JMLogo.png");
     }
 
+    if (ruta == null) {
+        jLabel5.setText("JM CONTABLE");
+        jLabel5.setFont(new Font("Bahnschrift", Font.BOLD, 34));
+        jLabel5.setForeground(AZUL_OSCURO);
+        return;
+    }
+
+    ImageIcon original = new ImageIcon(ruta);
+    Image imagen = original.getImage().getScaledInstance(
+            370, 300, Image.SCALE_SMOOTH
+    );
+
+    jLabel5.setIcon(new ImageIcon(imagen));
+    jLabel5.setText("");
+}
+
+    private void decorarLogin() {
+        setTitle("JM Contable");
+        setMinimumSize(new Dimension(1050, 680));
+        setSize(1150, 720);
+
+        crearContenido();
+
+        setLocationRelativeTo(null);
+    }
+
+    private void crearContenido() {
+        getContentPane().removeAll();
+
+        JPanel raiz = new JPanel(new GridLayout(1, 2));
+        raiz.setBackground(Color.WHITE);
+
+        crearLadoIzquierdo();
+
+        FondoAzulPanel ladoDerecho = new FondoAzulPanel();
+        ladoDerecho.setLayout(new GridBagLayout());
+
+        crearTarjetaLogin();
+
+        GridBagConstraints posicion = new GridBagConstraints();
+        posicion.gridx = 0;
+        posicion.gridy = 0;
+        posicion.weightx = 1;
+        posicion.weighty = 1;
+        posicion.anchor = GridBagConstraints.CENTER;
+
+        ladoDerecho.add(jPanel2, posicion);
+
+        raiz.add(jPanel1);
+        raiz.add(ladoDerecho);
+
+        setContentPane(raiz);
+
+        revalidate();
+        repaint();
+    }
+
+    private void crearLadoIzquierdo() {
+        jPanel1.removeAll();
+        jPanel1.setBackground(Color.WHITE);
+
+        jPanel1.setLayout(new BoxLayout(
+                jPanel1,
+                BoxLayout.Y_AXIS
+        ));
+
+        jLabel5.setText("");
+        jLabel5.setAlignmentX(CENTER_ALIGNMENT);
+        jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
+        jLabel5.setPreferredSize(new Dimension(390, 265));
+        jLabel5.setMaximumSize(new Dimension(390, 265));
+
+        jLabel6.setText("Bienvenido");
+        jLabel6.setAlignmentX(CENTER_ALIGNMENT);
+        jLabel6.setHorizontalAlignment(SwingConstants.CENTER);
+        jLabel6.setFont(new Font("Bahnschrift", Font.BOLD, 42));
+        jLabel6.setForeground(AZUL_OSCURO);
+
+        jLabel1.setText("Tu contabilidad, en un solo lugar");
+        jLabel1.setAlignmentX(CENTER_ALIGNMENT);
+        jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
+        jLabel1.setFont(new Font("Bahnschrift", Font.PLAIN, 20));
+        jLabel1.setForeground(GRIS_TEXTO);
+
+        jPanel1.add(Box.createVerticalGlue());
+        jPanel1.add(jLabel5);
+        jPanel1.add(Box.createRigidArea(new Dimension(1, 36)));
+        jPanel1.add(jLabel6);
+        jPanel1.add(Box.createRigidArea(new Dimension(1, 12)));
+        jPanel1.add(jLabel1);
+        jPanel1.add(Box.createVerticalGlue());
+    }
+
+    private void crearTarjetaLogin() {
+        jPanel2.removeAll();
+        jPanel2.setLayout(new GridBagLayout());
+        jPanel2.setBackground(Color.WHITE);
+
+        jPanel2.setPreferredSize(new Dimension(465, 515));
+        jPanel2.setBorder(
+                BorderFactory.createCompoundBorder(
+                        new RoundedBorder(Color.WHITE, 28, 1),
+                        BorderFactory.createEmptyBorder(
+                                38, 44, 36, 44
+                        )
+                )
+        );
+
+        jLabel2.setText("Iniciar sesión");
+        jLabel2.setFont(new Font("Bahnschrift", Font.BOLD, 35));
+        jLabel2.setForeground(AZUL_OSCURO);
+        jLabel2.setHorizontalAlignment(SwingConstants.CENTER);
+
+        JPanel linea = new JPanel();
+        linea.setBackground(AMARILLO);
+        linea.setPreferredSize(new Dimension(128, 7));
+
+        JLabel subtitulo = new JLabel(
+                "Ingresa tus datos para continuar."
+        );
+        subtitulo.setFont(new Font("Bahnschrift", Font.PLAIN, 17));
+        subtitulo.setForeground(GRIS_TEXTO);
+        subtitulo.setHorizontalAlignment(SwingConstants.CENTER);
+
+        jLabel3.setText("Usuario");
+        jLabel3.setFont(new Font("Bahnschrift", Font.BOLD, 16));
+        jLabel3.setForeground(AZUL_OSCURO);
+
+        jLabel4.setText("Contraseña");
+        jLabel4.setFont(new Font("Bahnschrift", Font.BOLD, 16));
+        jLabel4.setForeground(AZUL_OSCURO);
+
+        estiloCampo(Usuario);
+        estiloCampo(Contrasena);
+
+        BLogin.setText("Ingresar");
+        estiloBoton(BLogin, AZUL, Color.WHITE);
+
+        BSalir.setText("Salir");
+        estiloBoton(BSalir, Color.WHITE, AZUL_OSCURO);
+
+        agregar(jPanel2, jLabel2, 0, 0, 0);
+        agregar(jPanel2, linea, 0, 1, 14);
+        agregar(jPanel2, subtitulo, 0, 2, 20);
+
+        agregar(jPanel2, jLabel3, 0, 3, 34);
+        agregar(jPanel2, Usuario, 0, 4, 7);
+
+        agregar(jPanel2, jLabel4, 0, 5, 22);
+        agregar(jPanel2, Contrasena, 0, 6, 7);
+
+        agregar(jPanel2, BLogin, 0, 7, 38);
+        agregar(jPanel2, BSalir, 0, 8, 18);
+    }
+
+    private void agregar(
+            JPanel panel,
+            Component componente,
+            int columna,
+            int fila,
+            int espacioArriba
+    ) {
+        GridBagConstraints posicion = new GridBagConstraints();
+
+        posicion.gridx = columna;
+        posicion.gridy = fila;
+        posicion.weightx = 1;
+        posicion.fill = GridBagConstraints.HORIZONTAL;
+        posicion.anchor = GridBagConstraints.CENTER;
+        posicion.insets = new Insets(
+                espacioArriba, 0, 0, 0
+        );
+
+        panel.add(componente, posicion);
+    }
+
+    private void estiloCampo(JTextField campo) {
+        campo.setUI(
+                new javax.swing.plaf.basic.BasicTextFieldUI()
+        );
+
+        campo.setFont(new Font("Bahnschrift", Font.PLAIN, 17));
+        campo.setForeground(AZUL_OSCURO);
+        campo.setCaretColor(AZUL_OSCURO);
+        campo.setBackground(new Color(246, 250, 255));
+        campo.setOpaque(true);
+        campo.setPreferredSize(new Dimension(365, 52));
+
+        campo.setBorder(
+                new RoundedBorder(
+                        new Color(185, 202, 230),
+                        13,
+                        2
+                )
+        );
+    }
+
+    private void estiloBoton(
+            JButton boton,
+            Color fondo,
+            Color letra
+    ) {
+        boton.setUI(new ColorButtonUI());
+        boton.setBackground(fondo);
+        boton.setForeground(letra);
+        boton.setFont(new Font("Bahnschrift", Font.BOLD, 19));
+        boton.setFocusPainted(false);
+        boton.setOpaque(false);
+        boton.setContentAreaFilled(false);
+        boton.setPreferredSize(new Dimension(365, 52));
+        boton.setBorder(
+                BorderFactory.createEmptyBorder(2, 18, 2, 18)
+        );
+    }
+
+    private static class FondoAzulPanel extends JPanel {
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setColor(new Color(24, 63, 196));
+            g2.fillRect(0, 0, getWidth(), getHeight());
+
+            g2.setColor(new Color(71, 111, 235, 95));
+            g2.fillOval(
+                    getWidth() - 250,
+                    -120,
+                    410,
+                    300
+            );
+
+            g2.setColor(new Color(48, 89, 220, 100));
+            g2.fillOval(
+                    -170,
+                    getHeight() - 150,
+                    410,
+                    280
+            );
+
+            g2.dispose();
+        }
+    }
+
+    private static class ColorButtonUI extends BasicButtonUI {
+
+        @Override
+        public void update(Graphics g, JComponent componente) {
+            AbstractButton boton = (AbstractButton) componente;
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(boton.getBackground());
+
+            g2.fillRoundRect(
+                    0,
+                    0,
+                    componente.getWidth() - 1,
+                    componente.getHeight() - 1,
+                    13,
+                    13
+            );
+
+            g2.dispose();
+
+            paint(g, componente);
+        }
+    }
+
+    private static class RoundedBorder extends AbstractBorder {
+
+        private final Color color;
+        private final int radio;
+        private final int grosor;
+
+        public RoundedBorder(Color color, int radio, int grosor) {
+            this.color = color;
+            this.radio = radio;
+            this.grosor = grosor;
+        }
+
+        @Override
+        public Insets getBorderInsets(Component componente) {
+            return new Insets(
+                    grosor + 8,
+                    grosor + 12,
+                    grosor + 8,
+                    grosor + 12
+            );
+        }
+
+        @Override
+        public void paintBorder(
+                Component componente,
+                Graphics g,
+                int x,
+                int y,
+                int ancho,
+                int alto
+        ) {
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(color);
+            g2.setStroke(new BasicStroke(grosor));
+
+            g2.drawRoundRect(
+                    x + grosor / 2,
+                    y + grosor / 2,
+                    ancho - grosor,
+                    alto - grosor,
+                    radio,
+                    radio
+            );
+
+            g2.dispose();
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -39,6 +372,7 @@ public class Login extends javax.swing.JFrame {
         menu1 = new java.awt.Menu();
         menu2 = new java.awt.Menu();
         jPanel1 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         Derecha = new javax.swing.JPanel();
@@ -47,11 +381,11 @@ public class Login extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         Usuario = new javax.swing.JTextField();
+        Contrasena = new javax.swing.JTextField();
         jSeparator1 = new javax.swing.JSeparator();
         jSeparator2 = new javax.swing.JSeparator();
         BLogin = new javax.swing.JButton();
         BSalir = new javax.swing.JButton();
-        passw = new javax.swing.JPasswordField();
 
         menu1.setLabel("File");
         menuBar1.add(menu1);
@@ -62,6 +396,8 @@ public class Login extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jPanel1.setBackground(new java.awt.Color(19, 25, 30));
+
+        jLabel5.setText("jLabel5");
 
         jLabel6.setFont(new java.awt.Font("Bahnschrift", 1, 36)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
@@ -76,20 +412,27 @@ public class Login extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(43, 43, 43)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 263, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel6))
-                .addContainerGap(94, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(43, 43, 43)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 263, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel6)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(68, 68, 68)
+                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 256, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(76, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(172, 172, 172)
+                .addGap(117, 117, 117)
+                .addComponent(jLabel5)
+                .addGap(39, 39, 39)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel1)
-                .addContainerGap(282, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         Derecha.setBackground(new java.awt.Color(19, 25, 30));
@@ -110,6 +453,9 @@ public class Login extends javax.swing.JFrame {
         Usuario.setBorder(null);
         Usuario.addActionListener(this::UsuarioActionPerformed);
 
+        Contrasena.setBackground(new java.awt.Color(0, 0, 0, 0));
+        Contrasena.setBorder(null);
+
         jSeparator1.setForeground(new java.awt.Color(0, 0, 0));
 
         jSeparator2.setBackground(new java.awt.Color(0, 0, 0));
@@ -119,11 +465,9 @@ public class Login extends javax.swing.JFrame {
         BLogin.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         BLogin.setForeground(new java.awt.Color(255, 255, 255));
         BLogin.setText("Login");
-        BLogin.addActionListener(this::BLoginActionPerformed);
 
         BSalir.setFont(new java.awt.Font("Bahnschrift", 1, 12)); // NOI18N
         BSalir.setText("Salir");
-        BSalir.addActionListener(this::BSalirActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -143,10 +487,10 @@ public class Login extends javax.swing.JFrame {
                                 .addComponent(BSalir, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 76, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(Contrasena)
                             .addComponent(jSeparator1)
                             .addComponent(jSeparator2)
-                            .addComponent(Usuario, javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(passw))))
+                            .addComponent(Usuario, javax.swing.GroupLayout.Alignment.TRAILING))))
                 .addContainerGap(34, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -162,9 +506,9 @@ public class Login extends javax.swing.JFrame {
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(23, 23, 23)
                 .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(passw, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
+                .addComponent(Contrasena, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(51, 51, 51)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -212,58 +556,6 @@ public class Login extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_UsuarioActionPerformed
 
-    private void BLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BLoginActionPerformed
-        String login = Usuario.getText().trim();
-        String pass = new String(passw.getPassword()).trim();
-        boolean encontrado = false;
-        String nivel = "";
-
-        File archivo = new File("./GuardadoDatos/Usuarios.txt");
-        
-        try {
-            if (!archivo.exists()) {archivo.createNewFile();}
-
-            try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
-                String linea;
-                
-                while ((linea = lector.readLine()) != null) {
-                    
-                    System.out.println("Línea leída: " + linea);
-                    
-                    if (linea.trim().isEmpty()) continue;
-                    
-                    String[] partes = linea.split("\\s*-\\s*", -1);
-                    
-                    if (partes.length >= 3
-                            && partes[0].trim().equalsIgnoreCase(login)
-                            && partes[1].trim().equals(pass)) {
-                        
-                        encontrado = true;
-                        nivel = partes[2].trim();
-                        break;
-                    }
-                }           }
-
-        if (encontrado) {
-            JOptionPane.showMessageDialog(this, "Hola, bienvenido");
-            PanelInfo panel = new PanelInfo(nivel);
-            panel.setVisible(true);
-            this.dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "El usuario y/o la contraseña no existen");
-            Usuario.setText("");
-            passw.setText("");
-            Usuario.requestFocus();
-        }
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error leyendo el archivo: " + e.getMessage());
-        }
-    }//GEN-LAST:event_BLoginActionPerformed
-
-    private void BSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BSalirActionPerformed
-        System.exit(0);
-    }//GEN-LAST:event_BSalirActionPerformed
-
     /**
      * @param args the command line arguments
      */
@@ -292,12 +584,14 @@ public class Login extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BLogin;
     private javax.swing.JButton BSalir;
+    private javax.swing.JTextField Contrasena;
     private javax.swing.JPanel Derecha;
     private javax.swing.JTextField Usuario;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
@@ -306,6 +600,5 @@ public class Login extends javax.swing.JFrame {
     private java.awt.Menu menu1;
     private java.awt.Menu menu2;
     private java.awt.MenuBar menuBar1;
-    private javax.swing.JPasswordField passw;
     // End of variables declaration//GEN-END:variables
 }

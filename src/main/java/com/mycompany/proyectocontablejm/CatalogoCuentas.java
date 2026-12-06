@@ -1,9 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package com.mycompany.proyectocontablejm;
 
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -12,8 +12,11 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Scanner;
-import javax.swing.JOptionPane;
-import javax.swing.JSpinner;
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import javax.swing.border.AbstractBorder;
+import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -21,21 +24,812 @@ import javax.swing.table.DefaultTableModel;
  * @author 2723g
  */
 public class CatalogoCuentas extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CatalogoCuentas.class.getName());
 
-    /**
-     * Creates new form CatalogoCuentas
-     */
+    private static final java.util.logging.Logger logger =
+            java.util.logging.Logger.getLogger(
+                    CatalogoCuentas.class.getName()
+            );
+
+    private final Color AZUL = new Color(29, 67, 199);
+    private final Color AZUL_OSCURO = new Color(18, 48, 126);
+    private final Color AZUL_HOVER = new Color(48, 90, 220);
+    private final Color AMARILLO = new Color(255, 210, 71);
+    private final Color FONDO = new Color(246, 249, 255);
+    private final Color CORAL = new Color(232, 92, 103);
+    private final Color BORDE = new Color(151, 190, 255);
+
+    private JPanel barraSuperior;
+
     public CatalogoCuentas() {
         initComponents();
         cargarTabla();
-        Fecha_Creacion_Cta.setText(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        Hora_Creacion_Cta.setText(java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
+
+        Fecha_Creacion_Cta.setText(
+                java.time.LocalDate.now().format(
+                        java.time.format.DateTimeFormatter.ofPattern(
+                                "dd/MM/yyyy"
+                        )
+                )
+        );
+
+        Hora_Creacion_Cta.setText(
+                java.time.LocalTime.now().format(
+                        java.time.format.DateTimeFormatter.ofPattern(
+                                "HH:mm:ss"
+                        )
+                )
+        );
+
         Balance_Cta.setText("0.00");
-        Balance_Cta.setEnabled(false);
+        Balance_Cta.setEnabled(true);
+        Balance_Cta.setEditable(false);
+
+        decorarVentana();
     }
 
+    private void decorarVentana() {
+        setTitle("JM Contable | Catálogo de cuentas");
+        setMinimumSize(new Dimension(1050, 660));
+        setSize(1180, 720);
+
+        crearMenu();
+        crearContenido();
+        decorarTabla();
+
+        setLocationRelativeTo(null);
+    }
+
+    private void crearMenu() {
+        barraSuperior = new JPanel(new BorderLayout());
+        barraSuperior.setBackground(AZUL);
+        barraSuperior.setPreferredSize(new Dimension(1, 60));
+        barraSuperior.setBorder(
+                BorderFactory.createMatteBorder(0, 0, 5, 0, AMARILLO)
+        );
+
+        JMenuBar barra = new JMenuBar();
+        barra.setBackground(AZUL);
+        barra.setOpaque(true);
+        barra.setBorder(BorderFactory.createEmptyBorder());
+
+        JMenu mantenimiento = crearMenu(
+                "Mantenimiento", "Mantenimiento.png"
+        );
+        JMenu movimiento = crearMenu(
+                "Movimiento", "Movimiento.png"
+        );
+        JMenu procesos = crearMenu(
+                "Procesos", "Procesos.png"
+        );
+        JMenu consultas = crearMenu(
+                "Consultas", "Consultas_1.png"
+        );
+
+        JMenuItem inicio = crearOpcion("Panel principal");
+        inicio.addActionListener(evt -> {
+            PanelPrincipal ventana = new PanelPrincipal();
+            ventana.setLocationRelativeTo(this);
+            ventana.setVisible(true);
+            dispose();
+        });
+
+        JMenuItem usuarios = crearOpcion("Usuarios");
+        usuarios.addActionListener(evt -> {
+            MantenimientoUsuario ventana =
+                    new MantenimientoUsuario();
+
+            ventana.setLocationRelativeTo(this);
+            ventana.setVisible(true);
+        });
+
+        JMenuItem transacciones = crearOpcion("Transacciones");
+        JMenuItem diario = crearOpcion("Cierre diario");
+        JMenuItem fiscal = crearOpcion("Cierre fiscal");
+        JMenuItem catalogoTransacciones = crearOpcion(
+                "Catálogo y transacciones"
+        );
+        JMenuItem balanzas = crearOpcion(
+                "Balanzas y estados financieros"
+        );
+
+        mantenimiento.add(inicio);
+        mantenimiento.add(usuarios);
+
+        movimiento.add(transacciones);
+
+        procesos.add(diario);
+        procesos.add(fiscal);
+
+        consultas.add(catalogoTransacciones);
+        consultas.add(balanzas);
+
+        barra.add(mantenimiento);
+        barra.add(movimiento);
+        barra.add(procesos);
+        barra.add(consultas);
+
+        barraSuperior.add(barra, BorderLayout.WEST);
+
+        // Quita el menú viejo generado por NetBeans.
+        setJMenuBar(null);
+    }
+
+    private JMenu crearMenu(String texto, String icono) {
+        JMenu menu = new JMenu(texto);
+
+        menu.setIcon(cargarIconoMenu(icono));
+        menu.setIconTextGap(12);
+        menu.setForeground(Color.WHITE);
+        menu.setBackground(AZUL);
+        menu.setOpaque(true);
+        menu.setFont(new Font("Bahnschrift", Font.BOLD, 16));
+        menu.setBorder(
+                BorderFactory.createEmptyBorder(15, 24, 15, 24)
+        );
+
+        menu.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent evt) {
+                menu.setBackground(AZUL_HOVER);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent evt) {
+                menu.setBackground(AZUL);
+            }
+        });
+
+        menu.getPopupMenu().setBackground(Color.WHITE);
+        menu.getPopupMenu().setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(210, 220, 245)
+                )
+        );
+
+        return menu;
+    }
+
+    private JMenuItem crearOpcion(String texto) {
+        JMenuItem opcion = new JMenuItem(texto);
+
+        opcion.setBackground(Color.WHITE);
+        opcion.setForeground(AZUL_OSCURO);
+        opcion.setOpaque(true);
+        opcion.setFont(new Font("Bahnschrift", Font.PLAIN, 15));
+        opcion.setBorder(
+                BorderFactory.createEmptyBorder(12, 20, 12, 35)
+        );
+
+        opcion.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent evt) {
+                opcion.setBackground(new Color(231, 240, 255));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent evt) {
+                opcion.setBackground(Color.WHITE);
+            }
+        });
+
+        return opcion;
+    }
+
+    private void crearContenido() {
+        getContentPane().removeAll();
+
+        JPanel fondo = new JPanel(new BorderLayout(0, 12));
+        fondo.setBackground(FONDO);
+        fondo.setBorder(
+                BorderFactory.createEmptyBorder(18, 28, 16, 28)
+        );
+
+        JPanel encabezado = new JPanel(new BorderLayout());
+        encabezado.setBackground(FONDO);
+
+        jLabel15.setText("Catálogo de cuentas");
+        jLabel15.setFont(new Font("Bahnschrift", Font.BOLD, 27));
+        jLabel15.setForeground(AZUL_OSCURO);
+
+        jLabel21.setText(
+                "Administra las cuentas contables del sistema."
+        );
+        jLabel21.setFont(new Font("Bahnschrift", Font.PLAIN, 14));
+        jLabel21.setForeground(new Color(99, 112, 140));
+
+        JPanel encabezadoIzquierdo = new JPanel();
+        encabezadoIzquierdo.setBackground(FONDO);
+        encabezadoIzquierdo.setLayout(
+                new BoxLayout(
+                        encabezadoIzquierdo,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        encabezadoIzquierdo.add(jLabel15);
+        encabezadoIzquierdo.add(
+                Box.createRigidArea(new Dimension(1, 4))
+        );
+        encabezadoIzquierdo.add(jLabel21);
+
+        jLabel20.setText("Mantenimiento");
+        jLabel20.setFont(new Font("Bahnschrift", Font.BOLD, 13));
+        jLabel20.setForeground(AZUL_OSCURO);
+
+        jLabel22.setText("/ Catálogo de cuentas");
+        jLabel22.setFont(new Font("Bahnschrift", Font.PLAIN, 13));
+        jLabel22.setForeground(new Color(125, 135, 156));
+
+        JPanel ruta = new JPanel(new FlowLayout(
+                FlowLayout.RIGHT, 7, 3
+        ));
+        ruta.setBackground(FONDO);
+        ruta.add(jLabel20);
+        ruta.add(jLabel22);
+
+        encabezado.add(encabezadoIzquierdo, BorderLayout.WEST);
+        encabezado.add(ruta, BorderLayout.EAST);
+
+        crearTarjetaDatos();
+        crearTarjetaTabla();
+        crearPie();
+
+        JPanel centro = new JPanel(new BorderLayout(0, 12));
+        centro.setBackground(FONDO);
+        centro.add(jPanel3, BorderLayout.NORTH);
+        centro.add(jPanel1, BorderLayout.CENTER);
+
+        fondo.add(encabezado, BorderLayout.NORTH);
+        fondo.add(centro, BorderLayout.CENTER);
+        fondo.add(jPanel9, BorderLayout.SOUTH);
+
+        JPanel raiz = new JPanel(new BorderLayout());
+        raiz.setBackground(FONDO);
+        raiz.add(barraSuperior, BorderLayout.NORTH);
+        raiz.add(fondo, BorderLayout.CENTER);
+
+        setContentPane(raiz);
+
+        revalidate();
+        repaint();
+    }
+
+    private void crearTarjetaDatos() {
+        jPanel3.removeAll();
+        jPanel3.setLayout(new BorderLayout(18, 0));
+        jPanel3.setBackground(Color.WHITE);
+        jPanel3.setPreferredSize(new Dimension(1, 285));
+        jPanel3.setBorder(
+                BorderFactory.createCompoundBorder(
+                        new RoundedBorder(BORDE, 18, 1),
+                        BorderFactory.createEmptyBorder(13, 18, 13, 18)
+                )
+        );
+
+        JPanel datos = new JPanel(new GridBagLayout());
+        datos.setBackground(Color.WHITE);
+
+        jLabel1.setText("Datos de la cuenta");
+        jLabel1.setFont(new Font("Bahnschrift", Font.BOLD, 21));
+        jLabel1.setForeground(AZUL_OSCURO);
+
+        Creando_modificando.setFont(
+                new Font("Bahnschrift", Font.BOLD, 12)
+        );
+        Creando_modificando.setForeground(AZUL);
+
+        jLabel11.setVisible(false);
+
+        JPanel tituloDatos = new JPanel(new FlowLayout(
+                FlowLayout.LEFT, 14, 0
+        ));
+        tituloDatos.setBackground(Color.WHITE);
+        tituloDatos.add(jLabel1);
+        tituloDatos.add(Creando_modificando);
+
+        jLabel2.setText("Número de cuenta *");
+        jLabel4.setText("Descripción *");
+        jLabel3.setText("Nivel *");
+        jLabel5.setText("Tipo de cuenta *");
+        jLabel10.setText("Cuenta padre *");
+        jLabel12.setText("Grupo *");
+        jLabel9.setText("Fecha de creación *");
+        jLabel14.setText("Hora de creación *");
+
+        estiloEtiqueta(jLabel2);
+        estiloEtiqueta(jLabel4);
+        estiloEtiqueta(jLabel3);
+        estiloEtiqueta(jLabel5);
+        estiloEtiqueta(jLabel10);
+        estiloEtiqueta(jLabel12);
+        estiloEtiqueta(jLabel9);
+        estiloEtiqueta(jLabel14);
+
+        JLabel etiquetaOrigen = new JLabel("Origen");
+        estiloEtiqueta(etiquetaOrigen);
+
+        estiloCampo(Nro_Cta);
+        estiloCampo(Descripcion_Cta);
+        estiloCampo(Cta_Padre);
+        estiloCampo(Fecha_Creacion_Cta);
+        estiloCampo(Hora_Creacion_Cta);
+        estiloCampo(Origen_Cta);
+        estiloCampo(Nivel_Cta);
+        estiloCombo(Tipo_Cta);
+        estiloCombo(Grupo_Cta);
+
+        agregarGrid(datos, tituloDatos, 0, 0, 3, 0);
+
+        agregarDato(datos, jLabel2, Nro_Cta, 0, 1);
+        agregarDato(datos, jLabel4, Descripcion_Cta, 1, 1);
+        agregarDato(datos, jLabel3, Nivel_Cta, 2, 1);
+
+        agregarDato(datos, jLabel5, Tipo_Cta, 0, 2);
+        agregarDato(datos, jLabel10, Cta_Padre, 1, 2);
+        agregarDato(datos, jLabel12, Grupo_Cta, 2, 2);
+
+        agregarDato(datos, jLabel9, Fecha_Creacion_Cta, 0, 3);
+        agregarDato(datos, jLabel14, Hora_Creacion_Cta, 1, 3);
+        agregarDato(datos, etiquetaOrigen, Origen_Cta, 2, 3);
+
+        JPanel saldos = new JPanel(new GridBagLayout());
+        saldos.setBackground(Color.WHITE);
+        saldos.setPreferredSize(new Dimension(250, 1));
+        saldos.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(
+                                0, 1, 0, 0,
+                                new Color(210, 220, 240)
+                        ),
+                        BorderFactory.createEmptyBorder(
+                                0, 18, 0, 0
+                        )
+                )
+        );
+
+        jLabel7.setText("Saldos");
+        jLabel7.setFont(new Font("Bahnschrift", Font.BOLD, 21));
+        jLabel7.setForeground(AZUL_OSCURO);
+
+        jLabel16.setText("Débito acumulado:");
+        jLabel17.setText("Crédito acumulado:");
+        estiloEtiqueta(jLabel16);
+        estiloEtiqueta(jLabel17);
+
+        estiloCampo(Debito_Acum_Cta);
+        estiloCampo(Credito_Acum_Cta);
+
+        Debito_Acum_Cta.setHorizontalAlignment(
+                SwingConstants.RIGHT
+        );
+        Credito_Acum_Cta.setHorizontalAlignment(
+                SwingConstants.RIGHT
+        );
+
+        jPanel8.removeAll();
+        jPanel8.setLayout(new BorderLayout());
+        jPanel8.setBackground(AZUL);
+        jPanel8.setPreferredSize(new Dimension(215, 36));
+        jPanel8.setBorder(new RoundedBorder(AZUL, 9, 1));
+
+        jLabel18.setText("Balance:");
+        jLabel18.setForeground(Color.WHITE);
+        jLabel18.setFont(new Font("Bahnschrift", Font.BOLD, 14));
+        jLabel18.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 8));
+
+        Balance_Cta.setOpaque(false);
+        Balance_Cta.setBackground(AZUL);
+        Balance_Cta.setForeground(Color.WHITE);
+        Balance_Cta.setDisabledTextColor(Color.WHITE);
+        Balance_Cta.setHorizontalAlignment(SwingConstants.RIGHT);
+        Balance_Cta.setFont(
+                new Font("Bahnschrift", Font.BOLD, 15)
+        );
+        Balance_Cta.setBorder(
+                BorderFactory.createEmptyBorder(0, 5, 0, 12)
+        );
+
+        jPanel8.add(jLabel18, BorderLayout.WEST);
+        jPanel8.add(Balance_Cta, BorderLayout.CENTER);
+
+        agregarGrid(saldos, jLabel7, 0, 0, 1, 0);
+        agregarDato(saldos, jLabel16, Debito_Acum_Cta, 0, 1);
+        agregarDato(saldos, jLabel17, Credito_Acum_Cta, 0, 2);
+        agregarGrid(saldos, jPanel8, 0, 6, 1, 10);
+
+        jPanel3.add(datos, BorderLayout.CENTER);
+        jPanel3.add(saldos, BorderLayout.EAST);
+    }
+
+    private void crearTarjetaTabla() {
+        jPanel1.removeAll();
+        jPanel1.setLayout(new BorderLayout(0, 8));
+        jPanel1.setBackground(Color.WHITE);
+        jPanel1.setMinimumSize(new Dimension(1, 190));
+        jPanel1.setBorder(
+                BorderFactory.createCompoundBorder(
+                        new RoundedBorder(BORDE, 18, 1),
+                        BorderFactory.createEmptyBorder(13, 14, 13, 14)
+                )
+        );
+
+        jLabel8.setText("Cuentas registradas");
+        jLabel8.setFont(new Font("Bahnschrift", Font.BOLD, 21));
+        jLabel8.setForeground(AZUL_OSCURO);
+
+        jScrollPane2.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(210, 220, 240)
+                )
+        );
+        jScrollPane2.setPreferredSize(new Dimension(1, 125));
+
+        jPanel1.add(jLabel8, BorderLayout.NORTH);
+        jPanel1.add(jScrollPane2, BorderLayout.CENTER);
+    }
+
+    private void crearPie() {
+        jPanel9.removeAll();
+        jPanel9.setLayout(new BorderLayout());
+        jPanel9.setBackground(FONDO);
+        jPanel9.setBorder(
+                BorderFactory.createEmptyBorder(4, 0, 0, 0)
+        );
+
+        jLabel6.setText("* Campos obligatorios");
+        jLabel6.setFont(new Font("Bahnschrift", Font.ITALIC, 14));
+        jLabel6.setForeground(new Color(99, 112, 140));
+
+        BtGuardar.setText("Guardar");
+
+        estiloBoton(BtGuardar, AZUL, Color.WHITE, false);
+        estiloBoton(jButton2, Color.WHITE, AZUL, true);
+        estiloBoton(BtVolver, Color.WHITE, CORAL, true);
+
+        JPanel botones = new JPanel(new FlowLayout(
+                FlowLayout.RIGHT, 16, 0
+        ));
+        botones.setBackground(FONDO);
+        botones.add(BtGuardar);
+        botones.add(jButton2);
+        botones.add(BtVolver);
+
+        jPanel9.add(jLabel6, BorderLayout.WEST);
+        jPanel9.add(botones, BorderLayout.EAST);
+    }
+
+    private void decorarTabla() {
+        Tabla_catalogo.setFont(
+                new Font("Bahnschrift", Font.PLAIN, 14)
+        );
+        Tabla_catalogo.setForeground(new Color(35, 46, 75));
+        Tabla_catalogo.setBackground(Color.WHITE);
+        Tabla_catalogo.setRowHeight(24);
+        Tabla_catalogo.setShowGrid(false);
+        Tabla_catalogo.setIntercellSpacing(new Dimension(0, 0));
+        Tabla_catalogo.setSelectionBackground(
+                new Color(231, 240, 255)
+        );
+        Tabla_catalogo.setSelectionForeground(AZUL_OSCURO);
+
+        Tabla_catalogo.getTableHeader().setFont(
+                new Font("Bahnschrift", Font.BOLD, 14)
+        );
+        Tabla_catalogo.getTableHeader().setBackground(AZUL_OSCURO);
+        Tabla_catalogo.getTableHeader().setForeground(Color.WHITE);
+        Tabla_catalogo.getTableHeader().setReorderingAllowed(false);
+
+        DefaultTableCellRenderer centrado =
+                new DefaultTableCellRenderer();
+
+        centrado.setHorizontalAlignment(SwingConstants.CENTER);
+
+        for (int columna = 0;
+                columna < Tabla_catalogo.getColumnCount();
+                columna++) {
+
+            Tabla_catalogo.getColumnModel()
+                    .getColumn(columna)
+                    .setCellRenderer(centrado);
+        }
+    }
+
+    private void agregarDato(
+            JPanel panel,
+            JLabel etiqueta,
+            JComponent campo,
+            int columna,
+            int fila
+    ) {
+        agregarGrid(panel, etiqueta, columna, fila * 2, 1, 8);
+        agregarGrid(
+                panel,
+                campo,
+                columna,
+                (fila * 2) + 1,
+                1,
+                2
+        );
+    }
+
+    private void agregarGrid(
+            JPanel panel,
+            Component componente,
+            int columna,
+            int fila,
+            int ancho,
+            int espacioArriba
+    ) {
+        GridBagConstraints posicion = new GridBagConstraints();
+
+        posicion.gridx = columna;
+        posicion.gridy = fila;
+        posicion.gridwidth = ancho;
+        posicion.weightx = 1;
+        posicion.fill = GridBagConstraints.HORIZONTAL;
+        posicion.anchor = GridBagConstraints.WEST;
+        posicion.insets = new Insets(
+                espacioArriba, 0, 0, 12
+        );
+
+        panel.add(componente, posicion);
+    }
+
+    private void estiloEtiqueta(JLabel etiqueta) {
+        etiqueta.setFont(new Font("Bahnschrift", Font.BOLD, 13));
+        etiqueta.setForeground(AZUL_OSCURO);
+    }
+
+    private void estiloCampo(JComponent campo) {
+        if (campo instanceof JTextField texto) {
+            texto.setUI(
+                    new javax.swing.plaf.basic.BasicTextFieldUI()
+            );
+            texto.setCaretColor(AZUL_OSCURO);
+            texto.setDisabledTextColor(AZUL_OSCURO);
+        }
+
+        campo.setOpaque(true);
+        campo.setBackground(Color.WHITE);
+        campo.setForeground(new Color(35, 46, 75));
+        campo.setFont(new Font("Bahnschrift", Font.PLAIN, 14));
+        campo.setPreferredSize(new Dimension(170, 34));
+        campo.setBorder(
+                new RoundedBorder(
+                        new Color(82, 146, 240),
+                        9,
+                        1
+                )
+        );
+    }
+
+    private void estiloCombo(JComboBox<String> combo) {
+    combo.setUI(new javax.swing.plaf.basic.BasicComboBoxUI());
+    combo.setOpaque(true);
+    combo.setBackground(Color.WHITE);
+    combo.setForeground(new Color(35, 46, 75));
+    combo.setFont(new Font("Bahnschrift", Font.PLAIN, 14));
+    combo.setPreferredSize(new Dimension(170, 34));
+    combo.setBorder(
+            new RoundedBorder(
+                    new Color(82, 146, 240),
+                    9,
+                    1
+            )
+    );
+}
+
+    private void estiloBoton(
+            JButton boton,
+            Color fondo,
+            Color letra,
+            boolean conBorde
+    ) {
+        boton.setUI(new ColorButtonUI(letra));
+        boton.setBackground(fondo);
+        boton.setForeground(letra);
+        boton.setFont(new Font("Bahnschrift", Font.BOLD, 14));
+        boton.setFocusPainted(false);
+        boton.setOpaque(false);
+        boton.setContentAreaFilled(false);
+        boton.setPreferredSize(new Dimension(120, 38));
+
+        if (conBorde) {
+            boton.setBorder(new RoundedBorder(letra, 13, 2));
+        } else {
+            boton.setBorder(
+                    BorderFactory.createEmptyBorder(2, 16, 2, 16)
+            );
+        }
+    }
+
+    private ImageIcon cargarIconoMenu(String nombreArchivo) {
+        File archivo = new File(
+                "src/main/java/com/mycompany/proyectocontablejm/"
+                + nombreArchivo
+        );
+
+        if (!archivo.exists()) {
+            return null;
+        }
+
+        try {
+            BufferedImage original = ImageIO.read(archivo);
+
+            Image imagen = original.getScaledInstance(
+                    31, 31, Image.SCALE_SMOOTH
+            );
+
+            BufferedImage iconoBlanco = new BufferedImage(
+                    31, 31, BufferedImage.TYPE_INT_ARGB
+            );
+
+            Graphics2D g = iconoBlanco.createGraphics();
+            g.drawImage(imagen, 0, 0, null);
+            g.dispose();
+
+            for (int y = 0; y < 31; y++) {
+                for (int x = 0; x < 31; x++) {
+                    int pixel = iconoBlanco.getRGB(x, y);
+                    int transparencia = (pixel >> 24) & 255;
+
+                    iconoBlanco.setRGB(
+                            x, y,
+                            (transparencia << 24) | 0xFFFFFF
+                    );
+                }
+            }
+
+            return new ImageIcon(iconoBlanco);
+
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static class ColorButtonUI extends BasicButtonUI {
+
+        private final Color colorDeshabilitado;
+
+        public ColorButtonUI(Color colorDeshabilitado) {
+            this.colorDeshabilitado = colorDeshabilitado;
+        }
+
+        @Override
+        public void update(Graphics g, JComponent componente) {
+            AbstractButton boton = (AbstractButton) componente;
+
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(boton.getBackground());
+            g2.fillRoundRect(
+                    0,
+                    0,
+                    componente.getWidth() - 1,
+                    componente.getHeight() - 1,
+                    13,
+                    13
+            );
+
+            g2.dispose();
+
+            paint(g, componente);
+        }
+
+        @Override
+        protected void paintText(
+                Graphics g,
+                AbstractButton boton,
+                Rectangle areaTexto,
+                String texto
+        ) {
+            g.setFont(boton.getFont());
+
+            FontMetrics medida = g.getFontMetrics();
+
+            int x = areaTexto.x
+                    + (areaTexto.width
+                    - medida.stringWidth(texto)) / 2;
+
+            int y = areaTexto.y
+                    + (areaTexto.height
+                    - medida.getHeight()) / 2
+                    + medida.getAscent();
+
+            if (boton.isEnabled()) {
+                g.setColor(boton.getForeground());
+            } else {
+                g.setColor(colorDeshabilitado);
+            }
+
+            g.drawString(texto, x, y);
+        }
+    }
+
+    private static class RoundedBorder extends AbstractBorder {
+
+    private final Color color;
+    private final int radio;
+    private final int grosor;
+
+    public RoundedBorder(Color color, int radio, int grosor) {
+        this.color = color;
+        this.radio = radio;
+        this.grosor = grosor;
+    }
+
+    @Override
+    public Insets getBorderInsets(Component componente) {
+        return new Insets(
+                grosor + 5,
+                grosor + 9,
+                grosor + 5,
+                grosor + 9
+        );
+    }
+
+    @Override
+    public Insets getBorderInsets(
+            Component componente,
+            Insets insets
+    ) {
+        insets.set(
+                grosor + 5,
+                grosor + 9,
+                grosor + 5,
+                grosor + 9
+        );
+
+        return insets;
+    }
+
+    @Override
+    public void paintBorder(
+            Component componente,
+            Graphics g,
+            int x,
+            int y,
+            int ancho,
+            int alto
+    ) {
+        Graphics2D g2 = (Graphics2D) g.create();
+
+        g2.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        g2.setColor(color);
+        g2.setStroke(
+                new BasicStroke(
+                        grosor,
+                        BasicStroke.CAP_ROUND,
+                        BasicStroke.JOIN_ROUND
+                )
+        );
+
+        int ajuste = Math.max(1, (grosor + 1) / 2);
+        int anchoBorde = ancho - (ajuste * 2) - 1;
+        int altoBorde = alto - (ajuste * 2) - 1;
+
+        if (anchoBorde > 0 && altoBorde > 0) {
+            g2.drawRoundRect(
+                    x + ajuste,
+                    y + ajuste,
+                    anchoBorde,
+                    altoBorde,
+                    radio,
+                    radio
+            );
+        }
+
+        g2.dispose();
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

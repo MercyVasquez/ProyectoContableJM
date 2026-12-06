@@ -1,9 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package com.mycompany.proyectocontablejm;
 
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -11,26 +11,560 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import javax.swing.JOptionPane;
-
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import javax.swing.border.AbstractBorder;
+import javax.swing.plaf.basic.BasicButtonUI;
 
 /**
  *
  * @author 2723g
  */
-
 public class MantenimientoUsuario extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MantenimientoUsuario.class.getName());
 
-    /**
-     * Creates new form MantenimientoUsuario
-     */
+    private static final java.util.logging.Logger logger =
+            java.util.logging.Logger.getLogger(
+                    MantenimientoUsuario.class.getName()
+            );
+
+    private final Color AZUL = new Color(29, 67, 199);
+    private final Color AZUL_OSCURO = new Color(18, 48, 126);
+    private final Color AZUL_HOVER = new Color(48, 90, 220);
+    private final Color AMARILLO = new Color(255, 210, 71);
+    private final Color FONDO = new Color(246, 249, 255);
+    private final Color CORAL = new Color(232, 92, 103);
+    private final Color BORDE = new Color(151, 190, 255);
+
+    private JPanel barraSuperior;
+
     public MantenimientoUsuario() {
         initComponents();
+        decorarVentana();
     }
 
+    private void decorarVentana() {
+        setTitle("JM Contable | Mantenimiento de usuarios");
+        setMinimumSize(new Dimension(1050, 680));
+        setSize(1120, 720);
 
+        crearMenu();
+        crearContenido();
+
+        setLocationRelativeTo(null);
+    }
+
+    private void crearMenu() {
+        barraSuperior = new JPanel(new BorderLayout());
+        barraSuperior.setBackground(AZUL);
+        barraSuperior.setPreferredSize(new Dimension(1, 75));
+        barraSuperior.setBorder(
+                BorderFactory.createMatteBorder(0, 0, 5, 0, AMARILLO)
+        );
+
+        JMenuBar barra = new JMenuBar();
+        barra.setBackground(AZUL);
+        barra.setOpaque(true);
+        barra.setBorder(BorderFactory.createEmptyBorder());
+
+        JMenu mantenimiento = crearMenu(
+                "Mantenimiento", "Mantenimiento.png"
+        );
+        JMenu movimiento = crearMenu(
+                "Movimiento", "Movimiento.png"
+        );
+        JMenu procesos = crearMenu(
+                "Procesos", "Procesos.png"
+        );
+        JMenu consultas = crearMenu(
+                "Consultas", "Consultas_1.png"
+        );
+
+        JMenuItem inicio = crearOpcion("Panel principal");
+        inicio.addActionListener(evt -> {
+            PanelPrincipal ventana = new PanelPrincipal();
+            ventana.setLocationRelativeTo(this);
+            ventana.setVisible(true);
+            dispose();
+        });
+
+        JMenuItem catalogo = crearOpcion("Catálogo de cuentas");
+        catalogo.addActionListener(evt -> {
+            CatalogoCuentas ventana = new CatalogoCuentas();
+            ventana.setLocationRelativeTo(this);
+            ventana.setVisible(true);
+        });
+
+        JMenuItem transacciones = crearOpcion("Transacciones");
+        JMenuItem diario = crearOpcion("Cierre diario");
+        JMenuItem fiscal = crearOpcion("Cierre fiscal");
+        JMenuItem catalogoTransacciones = crearOpcion(
+                "Catálogo y transacciones"
+        );
+        JMenuItem balanzas = crearOpcion(
+                "Balanzas y estados financieros"
+        );
+
+        mantenimiento.add(inicio);
+        mantenimiento.add(catalogo);
+
+        movimiento.add(transacciones);
+
+        procesos.add(diario);
+        procesos.add(fiscal);
+
+        consultas.add(catalogoTransacciones);
+        consultas.add(balanzas);
+
+        barra.add(mantenimiento);
+        barra.add(movimiento);
+        barra.add(procesos);
+        barra.add(consultas);
+
+        barraSuperior.add(barra, BorderLayout.WEST);
+
+        // Quita el JMenuBar anterior de NetBeans.
+        setJMenuBar(null);
+    }
+
+    private JMenu crearMenu(String texto, String icono) {
+        JMenu menu = new JMenu(texto);
+
+        menu.setIcon(cargarIconoMenu(icono));
+        menu.setIconTextGap(12);
+        menu.setForeground(Color.WHITE);
+        menu.setBackground(AZUL);
+        menu.setOpaque(true);
+        menu.setFont(new Font("Bahnschrift", Font.BOLD, 18));
+        menu.setBorder(
+                BorderFactory.createEmptyBorder(20, 28, 20, 28)
+        );
+
+        menu.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent evt) {
+                menu.setBackground(AZUL_HOVER);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent evt) {
+                menu.setBackground(AZUL);
+            }
+        });
+
+        menu.getPopupMenu().setBackground(Color.WHITE);
+        menu.getPopupMenu().setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(210, 220, 245)
+                )
+        );
+
+        return menu;
+    }
+
+    private JMenuItem crearOpcion(String texto) {
+        JMenuItem opcion = new JMenuItem(texto);
+
+        opcion.setBackground(Color.WHITE);
+        opcion.setForeground(AZUL_OSCURO);
+        opcion.setOpaque(true);
+        opcion.setFont(new Font("Bahnschrift", Font.PLAIN, 15));
+        opcion.setBorder(
+                BorderFactory.createEmptyBorder(12, 20, 12, 35)
+        );
+
+        opcion.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent evt) {
+                opcion.setBackground(new Color(231, 240, 255));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent evt) {
+                opcion.setBackground(Color.WHITE);
+            }
+        });
+
+        return opcion;
+    }
+
+    private void crearContenido() {
+        getContentPane().removeAll();
+
+        JPanel fondo = new JPanel(new BorderLayout(0, 18));
+        fondo.setBackground(FONDO);
+        fondo.setBorder(
+                BorderFactory.createEmptyBorder(28, 38, 28, 38)
+        );
+
+        JLabel titulo = new JLabel("Mantenimiento de usuarios");
+        titulo.setHorizontalAlignment(SwingConstants.CENTER);
+        titulo.setFont(new Font("Bahnschrift", Font.BOLD, 31));
+        titulo.setForeground(AZUL_OSCURO);
+
+        JPanel tarjetas = new JPanel(new GridLayout(1, 2, 25, 0));
+        tarjetas.setBackground(FONDO);
+
+        crearTarjetaAcceso();
+        crearTarjetaPersonal();
+
+        tarjetas.add(jPanel3);
+        tarjetas.add(jPanel2);
+
+        JPanel botones = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 14, 0)
+        );
+        botones.setBackground(FONDO);
+
+        estiloBoton(MGuardar, AZUL, Color.WHITE, false);
+        estiloBoton(MModificar, Color.WHITE, AZUL, true);
+        estiloBoton(MEliminar, Color.WHITE, CORAL, true);
+        estiloBoton(
+                MSalir,
+                new Color(237, 241, 248),
+                AZUL_OSCURO,
+                true
+        );
+
+        botones.add(MGuardar);
+        botones.add(MModificar);
+        botones.add(MEliminar);
+        botones.add(MSalir);
+
+        fondo.add(titulo, BorderLayout.NORTH);
+        fondo.add(tarjetas, BorderLayout.CENTER);
+        fondo.add(botones, BorderLayout.SOUTH);
+
+        JPanel raiz = new JPanel(new BorderLayout());
+        raiz.setBackground(FONDO);
+        raiz.add(barraSuperior, BorderLayout.NORTH);
+        raiz.add(fondo, BorderLayout.CENTER);
+
+        setContentPane(raiz);
+
+        revalidate();
+        repaint();
+    }
+
+    private void crearTarjetaAcceso() {
+        jPanel3.removeAll();
+        jPanel3.setLayout(new GridBagLayout());
+        jPanel3.setBackground(Color.WHITE);
+        jPanel3.setBorder(
+                BorderFactory.createCompoundBorder(
+                        new RoundedBorder(BORDE, 22, 1),
+                        BorderFactory.createEmptyBorder(25, 30, 25, 30)
+                )
+        );
+
+        jLabel4.setText("Acceso de la cuenta");
+        estiloTituloTarjeta(jLabel4);
+
+        jLabel1.setText("Usuario");
+        jLabel2.setText("Contraseña");
+        jLabel3.setText("Tipo de usuario");
+
+        estiloEtiqueta(jLabel1);
+        estiloEtiqueta(jLabel2);
+        estiloEtiqueta(jLabel3);
+
+        estiloCampo(MUsuario);
+        estiloCampo(MPassword);
+
+        ADM.setText("Administrador");
+        ADM.setFont(new Font("Bahnschrift", Font.BOLD, 15));
+        ADM.setBackground(Color.WHITE);
+
+        Normal.setText("Normal");
+        Normal.setFont(new Font("Bahnschrift", Font.BOLD, 15));
+        Normal.setBackground(Color.WHITE);
+
+        JPanel tipos = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 36, 0)
+        );
+        tipos.setBackground(Color.WHITE);
+        tipos.add(ADM);
+        tipos.add(Normal);
+
+        agregarComponente(jPanel3, jLabel4, 0, 0, 0);
+        agregarCampo(jPanel3, jLabel1, MUsuario, 1);
+        agregarCampo(jPanel3, jLabel2, MPassword, 3);
+        agregarComponente(jPanel3, jLabel3, 0, 5, 18);
+        agregarComponente(jPanel3, tipos, 0, 6, 4);
+    }
+
+    private void crearTarjetaPersonal() {
+        jPanel2.removeAll();
+        jPanel2.setLayout(new GridBagLayout());
+        jPanel2.setBackground(Color.WHITE);
+        jPanel2.setBorder(
+                BorderFactory.createCompoundBorder(
+                        new RoundedBorder(BORDE, 22, 1),
+                        BorderFactory.createEmptyBorder(25, 30, 25, 30)
+                )
+        );
+
+        JLabel titulo = new JLabel("Información personal");
+        estiloTituloTarjeta(titulo);
+
+        jLabel5.setText("Nombre");
+        jLabel6.setText("Apellido");
+        jLabel7.setText("Correo");
+
+        estiloEtiqueta(jLabel5);
+        estiloEtiqueta(jLabel6);
+        estiloEtiqueta(jLabel7);
+
+        estiloCampo(MNombre);
+        estiloCampo(MApellido);
+        estiloCampo(MCorreo);
+
+        agregarComponente(jPanel2, titulo, 0, 0, 0);
+        agregarCampo(jPanel2, jLabel5, MNombre, 1);
+        agregarCampo(jPanel2, jLabel6, MApellido, 3);
+        agregarCampo(jPanel2, jLabel7, MCorreo, 5);
+    }
+
+    private void agregarCampo(
+            JPanel panel, JLabel etiqueta, JComponent campo, int fila
+    ) {
+        agregarComponente(panel, etiqueta, 0, fila, 20);
+        agregarComponente(panel, campo, 0, fila + 1, 4);
+    }
+
+    private void agregarComponente(
+            JPanel panel,
+            Component componente,
+            int columna,
+            int fila,
+            int espacioArriba
+    ) {
+        GridBagConstraints posicion = new GridBagConstraints();
+
+        posicion.gridx = columna;
+        posicion.gridy = fila;
+        posicion.weightx = 1;
+        posicion.fill = GridBagConstraints.HORIZONTAL;
+        posicion.anchor = GridBagConstraints.WEST;
+        posicion.insets = new Insets(espacioArriba, 0, 0, 0);
+
+        panel.add(componente, posicion);
+    }
+
+    private void estiloTituloTarjeta(JLabel etiqueta) {
+        etiqueta.setFont(new Font("Bahnschrift", Font.BOLD, 24));
+        etiqueta.setForeground(AZUL_OSCURO);
+    }
+
+    private void estiloEtiqueta(JLabel etiqueta) {
+        etiqueta.setFont(new Font("Bahnschrift", Font.BOLD, 16));
+        etiqueta.setForeground(AZUL_OSCURO);
+    }
+
+    private void estiloCampo(JComponent campo) {
+        if (campo instanceof JPasswordField password) {
+            password.setUI(
+                    new javax.swing.plaf.basic.BasicPasswordFieldUI()
+            );
+            password.setCaretColor(AZUL_OSCURO);
+
+        } else if (campo instanceof JTextField texto) {
+            texto.setUI(
+                    new javax.swing.plaf.basic.BasicTextFieldUI()
+            );
+            texto.setCaretColor(AZUL_OSCURO);
+        }
+
+        campo.setOpaque(true);
+        campo.setBackground(Color.WHITE);
+        campo.setForeground(new Color(35, 46, 75));
+        campo.setFont(new Font("Bahnschrift", Font.PLAIN, 16));
+        campo.setPreferredSize(new Dimension(300, 46));
+        campo.setBorder(
+                new RoundedBorder(
+                        new Color(82, 146, 240),
+                        13,
+                        2
+                )
+        );
+    }
+
+    private void estiloBoton(
+            JButton boton,
+            Color fondo,
+            Color letra,
+            boolean conBorde
+    ) {
+        boton.setUI(new ColorButtonUI(letra));
+        boton.setBackground(fondo);
+        boton.setForeground(letra);
+        boton.setFont(new Font("Bahnschrift", Font.BOLD, 15));
+        boton.setFocusPainted(false);
+        boton.setOpaque(false);
+        boton.setContentAreaFilled(false);
+        boton.setPreferredSize(new Dimension(130, 42));
+
+        if (conBorde) {
+            boton.setBorder(new RoundedBorder(letra, 13, 2));
+        } else {
+            boton.setBorder(
+                    BorderFactory.createEmptyBorder(2, 16, 2, 16)
+            );
+        }
+    }
+
+    private ImageIcon cargarIconoMenu(String nombreArchivo) {
+        File archivo = new File(
+                "src/main/java/com/mycompany/proyectocontablejm/"
+                + nombreArchivo
+        );
+
+        if (!archivo.exists()) {
+            return null;
+        }
+
+        try {
+            BufferedImage original = ImageIO.read(archivo);
+
+            Image imagen = original.getScaledInstance(
+                    31, 31, Image.SCALE_SMOOTH
+            );
+
+            BufferedImage iconoBlanco = new BufferedImage(
+                    31, 31, BufferedImage.TYPE_INT_ARGB
+            );
+
+            Graphics2D g = iconoBlanco.createGraphics();
+            g.drawImage(imagen, 0, 0, null);
+            g.dispose();
+
+            for (int y = 0; y < 31; y++) {
+                for (int x = 0; x < 31; x++) {
+                    int pixel = iconoBlanco.getRGB(x, y);
+                    int transparencia = (pixel >> 24) & 255;
+
+                    iconoBlanco.setRGB(
+                            x, y,
+                            (transparencia << 24) | 0xFFFFFF
+                    );
+                }
+            }
+
+            return new ImageIcon(iconoBlanco);
+
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static class ColorButtonUI extends BasicButtonUI {
+
+        private final Color colorDeshabilitado;
+
+        public ColorButtonUI(Color colorDeshabilitado) {
+            this.colorDeshabilitado = colorDeshabilitado;
+        }
+
+        @Override
+        public void update(Graphics g, JComponent componente) {
+            AbstractButton boton = (AbstractButton) componente;
+
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(boton.getBackground());
+            g2.fillRoundRect(
+                    0, 0,
+                    componente.getWidth() - 1,
+                    componente.getHeight() - 1,
+                    13, 13
+            );
+
+            g2.dispose();
+
+            paint(g, componente);
+        }
+
+        @Override
+        protected void paintText(
+                Graphics g,
+                AbstractButton boton,
+                Rectangle areaTexto,
+                String texto
+        ) {
+            g.setFont(boton.getFont());
+
+            FontMetrics medida = g.getFontMetrics();
+            int x = areaTexto.x
+                    + (areaTexto.width - medida.stringWidth(texto)) / 2;
+
+            int y = areaTexto.y
+                    + (areaTexto.height - medida.getHeight()) / 2
+                    + medida.getAscent();
+
+            if (boton.isEnabled()) {
+                g.setColor(boton.getForeground());
+            } else {
+                g.setColor(colorDeshabilitado);
+            }
+
+            g.drawString(texto, x, y);
+        }
+    }
+
+    private static class RoundedBorder extends AbstractBorder {
+
+        private final Color color;
+        private final int radio;
+        private final int grosor;
+
+        public RoundedBorder(Color color, int radio, int grosor) {
+            this.color = color;
+            this.radio = radio;
+            this.grosor = grosor;
+        }
+
+        @Override
+        public Insets getBorderInsets(Component componente) {
+            return new Insets(
+                    grosor + 8, grosor + 12,
+                    grosor + 8, grosor + 12
+            );
+        }
+
+        @Override
+        public void paintBorder(
+                Component componente,
+                Graphics g,
+                int x,
+                int y,
+                int ancho,
+                int alto
+        ) {
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(color);
+            g2.setStroke(new BasicStroke(grosor));
+
+            g2.drawRoundRect(
+                    x + grosor / 2,
+                    y + grosor / 2,
+                    ancho - grosor,
+                    alto - grosor,
+                    radio,
+                    radio
+            );
+
+            g2.dispose();
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
