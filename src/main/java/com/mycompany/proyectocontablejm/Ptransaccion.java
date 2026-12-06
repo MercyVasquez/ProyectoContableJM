@@ -34,6 +34,10 @@ import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.JTextField;
 import javax.swing.JComboBox;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 
 public class Ptransaccion extends javax.swing.JFrame {
 
@@ -48,6 +52,7 @@ public class Ptransaccion extends javax.swing.JFrame {
     private final Color FONDO = new Color(244, 248, 255);
     private final Color BORDE = new Color(157, 193, 238);
     private final Color CORAL = new Color(232, 92, 103);
+    private JTable tablaMovimientos;
 
     public Ptransaccion() {
         initComponents();
@@ -251,96 +256,149 @@ public class Ptransaccion extends javax.swing.JFrame {
         return jPanel2;
     }
 
-    private JPanel crearTarjetaDetalle() {
-        jPanel3.removeAll();
-        jPanel3.setBackground(Color.WHITE);
-        jPanel3.setAlignmentX(Component.LEFT_ALIGNMENT);
-        jPanel3.setMaximumSize(new Dimension(2000, 255));
-        jPanel3.setLayout(new GridBagLayout());
-        jPanel3.setBorder(
-                BorderFactory.createCompoundBorder(
-                        new RoundedBorder(BORDE, 18, 1),
-                        BorderFactory.createEmptyBorder(17, 20, 17, 20)
-                )
-        );
+   private JPanel crearTarjetaDetalle() {
+    jPanel3.removeAll();
+    jPanel3.setBackground(Color.WHITE);
+    jPanel3.setAlignmentX(Component.LEFT_ALIGNMENT);
+    jPanel3.setMaximumSize(new Dimension(2000, 420));
+    jPanel3.setLayout(new GridBagLayout());
+    jPanel3.setBorder(
+            BorderFactory.createCompoundBorder(
+                    new RoundedBorder(BORDE, 18, 1),
+                    BorderFactory.createEmptyBorder(17, 20, 17, 20)
+            )
+    );
 
-        jLabel3.setText("Detalle de la transacción");
-        jLabel3.setFont(new Font("Bahnschrift", Font.BOLD, 21));
-        jLabel3.setForeground(AZUL_OSCURO);
+    jLabel3.setText("Detalle de la transacción");
+    jLabel3.setFont(new Font("Bahnschrift", Font.BOLD, 21));
+    jLabel3.setForeground(AZUL_OSCURO);
 
-        jLabel5.setText("N.º cuenta");
-        jLabel6.setText("Cuenta contable");
-        jLabel4.setText("Débito");
-        jLabel7.setText("Crédito");
-        jLabel8.setText("Comentario");
+    jLabel5.setText("N.º cuenta");
+    jLabel6.setText("Cuenta contable");
+    jLabel4.setText("Débito");
+    jLabel7.setText("Crédito");
+    jLabel8.setText("Comentario");
 
-        estiloEtiqueta(jLabel5);
-        estiloEtiqueta(jLabel6);
-        estiloEtiqueta(jLabel4);
-        estiloEtiqueta(jLabel7);
-        estiloEtiqueta(jLabel8);
+    estiloEtiqueta(jLabel5);
+    estiloEtiqueta(jLabel6);
+    estiloEtiqueta(jLabel4);
+    estiloEtiqueta(jLabel7);
+    estiloEtiqueta(jLabel8);
 
-        estiloCampo(TNcuenta);
-        estiloCampo(TCuenta);
-        estiloCampo(Tdebito1);
-        estiloCampo(Tcredito);
-        estiloCampo(TComentario);
+    estiloCampo(TNcuenta);
+    estiloCampo(TCuenta);
+    estiloCampo(Tdebito1);
+    estiloCampo(Tcredito);
+    estiloCampo(TComentario);
 
-        Talinea.setText("+ Agregar línea");
-        decorarBotonBorde(Talinea, AZUL);
+    Talinea.setText("+ Agregar línea");
+    decorarBotonBorde(Talinea, AZUL);
 
-        JLabel avisoTexto = new JLabel(
-        "Los movimientos agregados aparecerán aquí."
-);
-avisoTexto.setFont(
-        new Font("Bahnschrift", Font.ITALIC, 13)
-);
-avisoTexto.setForeground(new Color(105, 119, 146));
+    GridBagConstraints c = crearRestricciones();
 
-        GridBagConstraints c = crearRestricciones();
+    c.gridx = 0;
+    c.gridy = 0;
+    c.gridwidth = 6;
+    c.weightx = 1;
+    c.insets = new Insets(0, 0, 14, 0);
+    jPanel3.add(jLabel3, c);
 
-        c.gridx = 0;
-        c.gridy = 0;
-        c.gridwidth = 6;
-        c.weightx = 1;
-        c.insets = new Insets(0, 0, 14, 0);
-        jPanel3.add(jLabel3, c);
+    agregarCelda(jPanel3, jLabel5, TNcuenta, 0, 1, 1);
+    agregarCelda(jPanel3, jLabel6, TCuenta, 1, 1, 1);
+    agregarCelda(jPanel3, jLabel4, Tdebito1, 2, 1, 1);
+    agregarCelda(jPanel3, jLabel7, Tcredito, 3, 1, 1);
+    agregarCelda(jPanel3, jLabel8, TComentario, 4, 1, 1);
 
-        agregarCelda(jPanel3, jLabel5, TNcuenta, 0, 1, 1);
-        agregarCelda(jPanel3, jLabel6, TCuenta, 1, 1, 1);
-        agregarCelda(jPanel3, jLabel4, Tdebito1, 2, 1, 1);
-        agregarCelda(jPanel3, jLabel7, Tcredito, 3, 1, 1);
-        agregarCelda(jPanel3, jLabel8, TComentario, 4, 1, 1);
+    c.gridx = 5;
+    c.gridy = 3;
+    c.weightx = 0.25;
+    c.insets = new Insets(25, 8, 0, 0);
+    c.fill = GridBagConstraints.HORIZONTAL;
+    jPanel3.add(Talinea, c);
 
-        c.gridx = 5;
-        c.gridy = 3;
-        c.weightx = 0.25;
-        c.insets = new Insets(25, 8, 0, 0);
-        c.fill = GridBagConstraints.HORIZONTAL;
-        jPanel3.add(Talinea, c);
+    JLabel tituloTabla = new JLabel("Movimientos agregados");
+    tituloTabla.setFont(new Font("Bahnschrift", Font.BOLD, 17));
+    tituloTabla.setForeground(AZUL_OSCURO);
 
-        JPanel aviso = new JPanel(new BorderLayout());
-        aviso.setBackground(new Color(248, 251, 255));
-        aviso.setBorder(
-                BorderFactory.createCompoundBorder(
-                        new RoundedBorder(
-                                new Color(218, 231, 250),
-                                9,
-                                1
-                        ),
-                        BorderFactory.createEmptyBorder(12, 15, 12, 15)
-                )
-        );
+    c.gridx = 0;
+    c.gridy = 4;
+    c.gridwidth = 6;
+    c.weightx = 1;
+    c.insets = new Insets(20, 0, 8, 0);
+    jPanel3.add(tituloTabla, c);
 
-        c.gridx = 0;
-        c.gridy = 4;
-        c.gridwidth = 6;
-        c.weightx = 1;
-        c.insets = new Insets(18, 0, 0, 0);
-        jPanel3.add(aviso, c);
+    DefaultTableModel modelo = new DefaultTableModel(
+            new Object[]{
+                "N.º doc.",
+                "Sec.",
+                "Cuenta contable",
+                "Valor débito",
+                "Valor crédito",
+                "Comentario"
+            },
+            0
+    ) {
+        @Override
+        public boolean isCellEditable(int fila, int columna) {
+            return false;
+        }
+    };
 
-        return jPanel3;
+    tablaMovimientos = new JTable(modelo);
+
+    tablaMovimientos.setFont(
+            new Font("Bahnschrift", Font.PLAIN, 13)
+    );
+    tablaMovimientos.setForeground(new Color(35, 46, 75));
+    tablaMovimientos.setBackground(Color.WHITE);
+    tablaMovimientos.setRowHeight(25);
+    tablaMovimientos.setShowGrid(false);
+    tablaMovimientos.setIntercellSpacing(new Dimension(0, 0));
+    tablaMovimientos.setSelectionBackground(
+            new Color(231, 240, 255)
+    );
+    tablaMovimientos.setSelectionForeground(AZUL_OSCURO);
+
+    tablaMovimientos.getTableHeader().setFont(
+            new Font("Bahnschrift", Font.BOLD, 13)
+    );
+    tablaMovimientos.getTableHeader().setBackground(AZUL_OSCURO);
+    tablaMovimientos.getTableHeader().setForeground(Color.WHITE);
+    tablaMovimientos.getTableHeader().setReorderingAllowed(false);
+
+    DefaultTableCellRenderer centrado =
+            new DefaultTableCellRenderer();
+
+    centrado.setHorizontalAlignment(SwingConstants.CENTER);
+
+    for (int columna = 0;
+            columna < tablaMovimientos.getColumnCount();
+            columna++) {
+
+        tablaMovimientos.getColumnModel()
+                .getColumn(columna)
+                .setCellRenderer(centrado);
     }
+
+    JScrollPane scrollTabla = new JScrollPane(tablaMovimientos);
+    scrollTabla.setPreferredSize(new Dimension(1, 115));
+    scrollTabla.setBorder(
+            BorderFactory.createLineBorder(
+                    new Color(210, 220, 240)
+            )
+    );
+
+    c.gridx = 0;
+    c.gridy = 5;
+    c.gridwidth = 6;
+    c.weightx = 1;
+    c.weighty = 1;
+    c.fill = GridBagConstraints.BOTH;
+    c.insets = new Insets(0, 0, 0, 0);
+    jPanel3.add(scrollTabla, c);
+
+    return jPanel3;
+}
 
     private JPanel crearPie() {
         JPanel pie = new JPanel(new BorderLayout());
@@ -629,6 +687,8 @@ avisoTexto.setForeground(new Color(105, 119, 146));
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
         BtGuardar = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
@@ -644,6 +704,8 @@ avisoTexto.setForeground(new Color(105, 119, 146));
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jTable2 = new javax.swing.JTable();
         BtVolver = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
@@ -672,6 +734,19 @@ avisoTexto.setForeground(new Color(105, 119, 146));
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
@@ -707,40 +782,63 @@ avisoTexto.setForeground(new Color(105, 119, 146));
 
         jLabel8.setText("Comentario");
 
+        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "N. Documento", "Sec.", "Cuenta", "Débito", "Crédito", "Comentario"
+            }
+        ));
+        jScrollPane2.setViewportView(jTable2);
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(14, 14, 14)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(TNcuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addGap(6, 6, 6)
-                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(TCuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(4, 4, 4)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(Tdebito1, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(Tcredito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(TComentario, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(TNcuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addGap(6, 6, 6)
+                                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(Talinea))
-                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(9, Short.MAX_VALUE))
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(103, 103, 103)
+                                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(28, 28, 28))
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addComponent(TCuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(Tdebito1, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(Tcredito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(0, 0, Short.MAX_VALUE))
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addComponent(TComentario, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                                        .addComponent(Talinea))))))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jScrollPane2)))
+                .addContainerGap())
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -755,15 +853,17 @@ avisoTexto.setForeground(new Color(105, 119, 146));
                         .addComponent(jLabel6)
                         .addComponent(jLabel7)
                         .addComponent(jLabel8)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(TNcuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(TCuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(TComentario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Tcredito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Tdebito1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(TComentario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(TCuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(TNcuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Talinea))
-                .addGap(103, 103, 103))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         BtVolver.setFont(new java.awt.Font("Bahnschrift", 1, 14)); // NOI18N
@@ -917,19 +1017,18 @@ avisoTexto.setForeground(new Color(105, 119, 146));
                                 .addGap(34, 34, 34)
                                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(20, 20, 20)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(BtGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(18, 18, 18)
-                                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(18, 18, 18)
-                                        .addComponent(BtVolver, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addGap(0, 6, Short.MAX_VALUE))
+                                .addGap(538, 538, 538)
+                                .addComponent(BtGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(BtVolver, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jPanel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -939,9 +1038,9 @@ avisoTexto.setForeground(new Color(105, 119, 146));
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 14, Short.MAX_VALUE)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(BtGuardar)
                     .addComponent(jButton2)
@@ -1053,5 +1152,9 @@ avisoTexto.setForeground(new Color(105, 119, 146));
     private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTable jTable2;
     // End of variables declaration//GEN-END:variables
 }
