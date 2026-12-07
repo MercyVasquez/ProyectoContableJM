@@ -13,8 +13,16 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
 import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
@@ -34,6 +42,7 @@ import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.JTextField;
 import javax.swing.JComboBox;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -45,7 +54,9 @@ public class Ptransaccion extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(
                     Ptransaccion.class.getName()
             );
-
+    private String documentoVerificado = "";
+    private boolean documentoExiste = false;
+    private boolean documentoActualizado = false;
     private final Color AZUL = new Color(29, 67, 199);
     private final Color AZUL_OSCURO = new Color(14, 43, 104);
     private final Color AMARILLO = new Color(255, 210, 71);
@@ -57,6 +68,18 @@ public class Ptransaccion extends javax.swing.JFrame {
     public Ptransaccion() {
         initComponents();
         decorarPantalla();
+        Monto_Transaccion.setText("0.00");
+        Monto_Transaccion.setEditable(false);
+        Fecha_Docu.setDate(new java.util.Date());
+        Fecha_Docu.setEnabled(false);
+        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss")
+            .format(new java.util.Date()));
+        Hora_Doc.setEditable(false);
+        Cuenta_Contable.setEditable(false);
+        Valor_Debito.setEnabled(false);
+        Valor_Credito.setEnabled(false);
+        BtGuardar.setEnabled(false);
+        BAgregar.setEnabled(false);
     }
 
     private void decorarPantalla() {
@@ -229,12 +252,12 @@ public class Ptransaccion extends javax.swing.JFrame {
         estiloEtiqueta(jLabel11);
         estiloEtiqueta(jLabel15);
 
-        estiloCampo(TNumero);
-        estiloCampo(TDescripcion);
-        estiloCampo(Thora);
-        estiloCampo(TMonto);
-        estiloFecha(Tfecha);
-        estiloCombo(TtipoD);
+        estiloCampo(Nro_Docu);
+        estiloCampo(Descripción_Docu);
+        estiloCampo(Hora_Doc);
+        estiloCampo(Monto_Transaccion);
+        estiloFecha(Fecha_Docu);
+        estiloCombo(Tipo_Docu);
 
         GridBagConstraints c = crearRestricciones();
 
@@ -245,13 +268,13 @@ public class Ptransaccion extends javax.swing.JFrame {
         c.insets = new Insets(0, 0, 14, 0);
         jPanel2.add(jLabel2, c);
 
-        agregarCelda(jPanel2, jLabel9, TNumero, 0, 1, 1);
-        agregarCelda(jPanel2, jLabel12, TtipoD, 1, 1, 1);
-        agregarCelda(jPanel2, jLabel13, Tfecha, 2, 1, 1);
-        agregarCelda(jPanel2, jLabel14, Thora, 3, 1, 1);
+        agregarCelda(jPanel2, jLabel9, Nro_Docu, 0, 1, 1);
+        agregarCelda(jPanel2, jLabel12, Tipo_Docu, 1, 1, 1);
+        agregarCelda(jPanel2, jLabel13, Fecha_Docu, 2, 1, 1);
+        agregarCelda(jPanel2, jLabel14, Hora_Doc, 3, 1, 1);
 
-        agregarCelda(jPanel2, jLabel11, TDescripcion, 0, 2, 3);
-        agregarCelda(jPanel2, jLabel15, TMonto, 3, 2, 1);
+        agregarCelda(jPanel2, jLabel11, Descripción_Docu, 0, 2, 3);
+        agregarCelda(jPanel2, jLabel15, Monto_Transaccion, 3, 2, 1);
 
         return jPanel2;
     }
@@ -285,14 +308,14 @@ public class Ptransaccion extends javax.swing.JFrame {
     estiloEtiqueta(jLabel7);
     estiloEtiqueta(jLabel8);
 
-    estiloCampo(TNcuenta);
-    estiloCampo(TCuenta);
-    estiloCampo(Tdebito1);
-    estiloCampo(Tcredito);
-    estiloCampo(TComentario);
+    estiloCampo(N_Cuenta);
+    estiloCampo(Cuenta_Contable);
+    estiloCampo(Valor_Debito);
+    estiloCampo(Valor_Credito);
+    estiloCampo(Comentario);
 
-    Talinea.setText("+ Agregar línea");
-    decorarBotonBorde(Talinea, AZUL);
+    BAgregar.setText("+ Agregar línea");
+    decorarBotonBorde(BAgregar, AZUL);
 
     GridBagConstraints c = crearRestricciones();
 
@@ -303,18 +326,18 @@ public class Ptransaccion extends javax.swing.JFrame {
     c.insets = new Insets(0, 0, 14, 0);
     jPanel3.add(jLabel3, c);
 
-    agregarCelda(jPanel3, jLabel5, TNcuenta, 0, 1, 1);
-    agregarCelda(jPanel3, jLabel6, TCuenta, 1, 1, 1);
-    agregarCelda(jPanel3, jLabel4, Tdebito1, 2, 1, 1);
-    agregarCelda(jPanel3, jLabel7, Tcredito, 3, 1, 1);
-    agregarCelda(jPanel3, jLabel8, TComentario, 4, 1, 1);
+    agregarCelda(jPanel3, jLabel5, N_Cuenta, 0, 1, 1);
+    agregarCelda(jPanel3, jLabel6, Cuenta_Contable, 1, 1, 1);
+    agregarCelda(jPanel3, jLabel4, Valor_Debito, 2, 1, 1);
+    agregarCelda(jPanel3, jLabel7, Valor_Credito, 3, 1, 1);
+    agregarCelda(jPanel3, jLabel8, Comentario, 4, 1, 1);
 
     c.gridx = 5;
     c.gridy = 3;
     c.weightx = 0.25;
     c.insets = new Insets(25, 8, 0, 0);
     c.fill = GridBagConstraints.HORIZONTAL;
-    jPanel3.add(Talinea, c);
+    jPanel3.add(BAgregar, c);
 
     JLabel tituloTabla = new JLabel("Movimientos agregados");
     tituloTabla.setFont(new Font("Bahnschrift", Font.BOLD, 17));
@@ -344,7 +367,8 @@ public class Ptransaccion extends javax.swing.JFrame {
         }
     };
 
-    tablaMovimientos = new JTable(modelo);
+    TablaTransacciones.setModel(modelo);
+    tablaMovimientos = TablaTransacciones;
 
     tablaMovimientos.setFont(
             new Font("Bahnschrift", Font.PLAIN, 13)
@@ -413,8 +437,8 @@ public class Ptransaccion extends javax.swing.JFrame {
         BtGuardar.setText("Guardar");
         decorarBotonAzul(BtGuardar);
 
-        jButton2.setText("Limpiar");
-        decorarBotonBorde(jButton2, AZUL);
+        BLimpia.setText("Limpiar");
+        decorarBotonBorde(BLimpia, AZUL);
 
         BtVolver.setText("Volver");
         decorarBotonBorde(BtVolver, CORAL);
@@ -423,7 +447,7 @@ public class Ptransaccion extends javax.swing.JFrame {
         botones.setBackground(FONDO);
         botones.add(BtGuardar);
         botones.add(Box.createRigidArea(new Dimension(8, 1)));
-        botones.add(jButton2);
+        botones.add(BLimpia);
         botones.add(Box.createRigidArea(new Dimension(8, 1)));
         botones.add(BtVolver);
 
@@ -690,36 +714,36 @@ public class Ptransaccion extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
         BtGuardar = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        BLimpia = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        TNcuenta = new javax.swing.JTextField();
-        TCuenta = new javax.swing.JTextField();
-        Tcredito = new javax.swing.JTextField();
-        Tdebito1 = new javax.swing.JTextField();
-        TComentario = new javax.swing.JTextField();
-        Talinea = new javax.swing.JButton();
+        N_Cuenta = new javax.swing.JTextField();
+        Cuenta_Contable = new javax.swing.JTextField();
+        Valor_Credito = new javax.swing.JTextField();
+        Valor_Debito = new javax.swing.JTextField();
+        Comentario = new javax.swing.JTextField();
+        BAgregar = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        TablaTransacciones = new javax.swing.JTable();
         BtVolver = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        Tfecha = new com.toedter.calendar.JDateChooser();
+        Fecha_Docu = new com.toedter.calendar.JDateChooser();
         jLabel9 = new javax.swing.JLabel();
-        TNumero = new javax.swing.JTextField();
-        TDescripcion = new javax.swing.JTextField();
+        Nro_Docu = new javax.swing.JTextField();
+        Descripción_Docu = new javax.swing.JTextField();
         jLabel11 = new javax.swing.JLabel();
-        TtipoD = new javax.swing.JComboBox<>();
+        Tipo_Docu = new javax.swing.JComboBox<>();
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
-        Thora = new javax.swing.JTextField();
-        TMonto = new javax.swing.JTextField();
+        Hora_Doc = new javax.swing.JTextField();
+        Monto_Transaccion = new javax.swing.JTextField();
         jLabel14 = new javax.swing.JLabel();
         jLabel15 = new javax.swing.JLabel();
         jMenuBar2 = new javax.swing.JMenuBar();
@@ -757,20 +781,37 @@ public class Ptransaccion extends javax.swing.JFrame {
         BtGuardar.setText("Guarda");
         BtGuardar.addActionListener(this::BtGuardarActionPerformed);
 
-        jButton2.setFont(new java.awt.Font("Bahnschrift", 1, 14)); // NOI18N
-        jButton2.setText("Limpiar");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        BLimpia.setFont(new java.awt.Font("Bahnschrift", 1, 14)); // NOI18N
+        BLimpia.setText("Limpiar");
+        BLimpia.addActionListener(this::BLimpiaActionPerformed);
 
         jLabel3.setText("Detalle de la transaccion");
 
-        TNcuenta.addActionListener(this::TNcuentaActionPerformed);
+        N_Cuenta.addActionListener(this::N_CuentaActionPerformed);
+        N_Cuenta.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                N_CuentaKeyReleased(evt);
+            }
+        });
 
-        TCuenta.addActionListener(this::TCuentaActionPerformed);
+        Cuenta_Contable.addActionListener(this::Cuenta_ContableActionPerformed);
 
-        TComentario.addActionListener(this::TComentarioActionPerformed);
+        Valor_Credito.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                Valor_CreditoKeyReleased(evt);
+            }
+        });
 
-        Talinea.setText("+Agregar");
-        Talinea.addActionListener(this::TalineaActionPerformed);
+        Valor_Debito.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                Valor_DebitoKeyReleased(evt);
+            }
+        });
+
+        Comentario.addActionListener(this::ComentarioActionPerformed);
+
+        BAgregar.setText("+Agregar");
+        BAgregar.addActionListener(this::BAgregarActionPerformed);
 
         jLabel4.setText("Debito");
 
@@ -782,7 +823,7 @@ public class Ptransaccion extends javax.swing.JFrame {
 
         jLabel8.setText("Comentario");
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        TablaTransacciones.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
                 {null, null, null, null, null, null},
@@ -793,7 +834,7 @@ public class Ptransaccion extends javax.swing.JFrame {
                 "N. Documento", "Sec.", "Cuenta", "Débito", "Crédito", "Comentario"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        jScrollPane2.setViewportView(TablaTransacciones);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -807,7 +848,7 @@ public class Ptransaccion extends javax.swing.JFrame {
                             .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(TNcuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(N_Cuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGroup(jPanel3Layout.createSequentialGroup()
                                         .addGap(6, 6, 6)
                                         .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -819,12 +860,12 @@ public class Ptransaccion extends javax.swing.JFrame {
                                         .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(28, 28, 28))
                                     .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(TCuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(Cuenta_Contable, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(Tdebito1, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(Valor_Debito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(Tcredito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(Valor_Credito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -832,9 +873,9 @@ public class Ptransaccion extends javax.swing.JFrame {
                                         .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(0, 0, Short.MAX_VALUE))
                                     .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(TComentario, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(Comentario, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
-                                        .addComponent(Talinea))))))
+                                        .addComponent(BAgregar))))))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addContainerGap()
                         .addComponent(jScrollPane2)))
@@ -855,12 +896,12 @@ public class Ptransaccion extends javax.swing.JFrame {
                         .addComponent(jLabel8)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(TComentario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Tcredito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Tdebito1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(TCuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(TNcuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Talinea))
+                    .addComponent(Comentario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Valor_Credito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Valor_Debito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Cuenta_Contable, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(N_Cuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(BAgregar))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
@@ -876,9 +917,11 @@ public class Ptransaccion extends javax.swing.JFrame {
 
         jLabel9.setText("N. Documento");
 
+        Nro_Docu.addActionListener(this::Nro_DocuActionPerformed);
+
         jLabel11.setText("Descripcion");
 
-        TtipoD.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        Tipo_Docu.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Factura", "Ajuste", "Documento interno" }));
 
         jLabel12.setText("Tipo de documento");
 
@@ -900,30 +943,30 @@ public class Ptransaccion extends javax.swing.JFrame {
                         .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                 .addGroup(jPanel2Layout.createSequentialGroup()
-                                    .addComponent(TNumero, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(Nro_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGap(37, 37, 37)
                                     .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addComponent(TtipoD, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(Tipo_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                 .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGap(41, 41, 41)
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(Tfecha, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(Fecha_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGap(82, 82, 82)
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(jLabel14, javax.swing.GroupLayout.DEFAULT_SIZE, 135, Short.MAX_VALUE)
-                                .addComponent(Thora)))
+                                .addComponent(Hora_Doc)))
                         .addGroup(jPanel2Layout.createSequentialGroup()
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                 .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                                     .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGap(525, 525, 525))
                                 .addGroup(jPanel2Layout.createSequentialGroup()
-                                    .addComponent(TDescripcion, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(Descripción_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGap(305, 305, 305)))
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(TMonto)
+                                .addComponent(Monto_Transaccion)
                                 .addComponent(jLabel15, javax.swing.GroupLayout.DEFAULT_SIZE, 135, Short.MAX_VALUE)))))
                 .addContainerGap(49, Short.MAX_VALUE))
         );
@@ -943,21 +986,21 @@ public class Ptransaccion extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(TNumero, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(TtipoD, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(Tfecha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(Nro_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(Tipo_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(Fecha_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel14)
                         .addGap(14, 14, 14)
-                        .addComponent(Thora, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(Hora_Doc, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel11)
                     .addComponent(jLabel15))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(TDescripcion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(TMonto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(Descripción_Docu, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Monto_Transaccion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(17, 17, 17))
         );
 
@@ -1020,7 +1063,7 @@ public class Ptransaccion extends javax.swing.JFrame {
                                 .addGap(538, 538, 538)
                                 .addComponent(BtGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
-                                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(BLimpia, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(BtVolver, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(0, 0, Short.MAX_VALUE))
@@ -1043,7 +1086,7 @@ public class Ptransaccion extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(BtGuardar)
-                    .addComponent(jButton2)
+                    .addComponent(BLimpia)
                     .addComponent(BtVolver))
                 .addGap(13, 13, 13))
         );
@@ -1053,27 +1096,79 @@ public class Ptransaccion extends javax.swing.JFrame {
 
     private void BtGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtGuardarActionPerformed
 
+        if (!validarDocumento()) return;
+        if (!validarTotales()) return;
+        guardarTransaccion();        
     }//GEN-LAST:event_BtGuardarActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void BLimpiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BLimpiaActionPerformed
 
-    }//GEN-LAST:event_jButton2ActionPerformed
+        limpiarTransaccion();
+    }//GEN-LAST:event_BLimpiaActionPerformed
 
-    private void TNcuentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TNcuentaActionPerformed
+    private void N_CuentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_N_CuentaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_TNcuentaActionPerformed
+    }//GEN-LAST:event_N_CuentaActionPerformed
 
-    private void TCuentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TCuentaActionPerformed
+    private void Cuenta_ContableActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Cuenta_ContableActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_TCuentaActionPerformed
+    }//GEN-LAST:event_Cuenta_ContableActionPerformed
 
-    private void TComentarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TComentarioActionPerformed
+    private void ComentarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ComentarioActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_TComentarioActionPerformed
+    }//GEN-LAST:event_ComentarioActionPerformed
 
-    private void TalineaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TalineaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_TalineaActionPerformed
+    private void BAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BAgregarActionPerformed
+       DefaultTableModel modelo =
+        (DefaultTableModel) TablaTransacciones.getModel();
+       String Documento = Nro_Docu.getText().trim();
+       String Cuenta = N_Cuenta.getText().trim();
+       String Coment = Comentario.getText().trim();
+
+       double ValorDebito = 0;
+       double ValorCredito = 0;
+       if (Documento.isEmpty() || !BtGuardar.isEnabled() || documentoActualizado) {
+           JOptionPane.showMessageDialog(this,"Debe verificar el documento primero");
+           return;
+       }
+       if (!esCuentaDetalle(Cuenta)) {    
+           JOptionPane.showMessageDialog(this, "Debe digitar una cuenta contable válida");
+           return;
+       }
+
+       try {
+           if (!Valor_Debito.getText().trim().isEmpty()) {
+               ValorDebito = Double.parseDouble(Valor_Debito.getText().trim());
+           }
+
+           if (!Valor_Credito.getText().trim().isEmpty()) {
+               ValorCredito = Double.parseDouble(Valor_Credito.getText().trim());
+           }
+           if (!Double.isFinite(ValorDebito) || !Double.isFinite(ValorCredito)) {
+               JOptionPane.showMessageDialog(this,"Debe introducir un monto válido");
+               return;
+           }
+           if (ValorDebito < 0 || ValorCredito < 0) {
+               JOptionPane.showMessageDialog(this,"No se permiten valores negativos");
+               return;
+           }
+           if (ValorDebito == 0 && ValorCredito == 0) {
+               JOptionPane.showMessageDialog(this,"Debe introducir un débito o crédito");
+               return;
+           }
+           if (ValorDebito > 0 && ValorCredito > 0) {
+               JOptionPane.showMessageDialog(this,"No puede introducir débito y crédito a la vez");
+               return;
+           }
+           int Secuencia = modelo.getRowCount() + 1;
+           modelo.addRow(new Object[]{Documento,Secuencia,Cuenta,ValorDebito,ValorCredito,Coment});
+
+           calcularMonto();
+           limpiarDetalle();
+       } catch (NumberFormatException e) {
+           JOptionPane.showMessageDialog(this,"Debe introducir un monto numérico");
+       }
+    }//GEN-LAST:event_BAgregarActionPerformed
 
     private void BtVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtVolverActionPerformed
         this.dispose();
@@ -1082,6 +1177,22 @@ public class Ptransaccion extends javax.swing.JFrame {
     private void MmUsuario1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuario1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_MmUsuario1ActionPerformed
+
+    private void N_CuentaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_N_CuentaKeyReleased
+       buscarCuenta();
+    }//GEN-LAST:event_N_CuentaKeyReleased
+
+    private void Nro_DocuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Nro_DocuActionPerformed
+       buscarDocumento();
+    }//GEN-LAST:event_Nro_DocuActionPerformed
+
+    private void Valor_DebitoKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Valor_DebitoKeyReleased
+        Valor_Credito.setEnabled(Valor_Debito.getText().trim().isEmpty());
+    }//GEN-LAST:event_Valor_DebitoKeyReleased
+
+    private void Valor_CreditoKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Valor_CreditoKeyReleased
+       Valor_Debito.setEnabled(Valor_Credito.getText().trim().isEmpty());
+    }//GEN-LAST:event_Valor_CreditoKeyReleased
 
     /**
      * @param args the command line arguments
@@ -1107,26 +1218,398 @@ public class Ptransaccion extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new Ptransaccion().setVisible(true));
     }
+    private boolean esCuentaDetalle(String numero) {
+        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato.length >= 3&& dato[0].trim().equals(numero)) {
+                    return dato[2].trim().equalsIgnoreCase("Detalle");
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error: " + e);
+        }
+        return false;
+    }
+    public void buscarCuenta() {
+        String NoCuenta = N_Cuenta.getText().trim();
+        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        boolean encontrado = false;
+        Cuenta_Contable.setText("");
+        Valor_Debito.setEnabled(false);
+        Valor_Credito.setEnabled(false);
+        if (NoCuenta.isEmpty()) {
+            return;
+        }
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato.length >= 3 && dato[0].trim().equals(NoCuenta)) {
+                    Cuenta_Contable.setText(dato[1].trim());
+                    if (dato[2].trim().equalsIgnoreCase("Detalle")) {
+                        encontrado = true;
+                    }
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error: " + e);
+        }
+        Valor_Debito.setEnabled(encontrado && Valor_Credito.getText().trim().isEmpty());
+        Valor_Credito.setEnabled(encontrado && Valor_Debito.getText().trim().isEmpty());
+    }
+    private void cargarDetalle(String Documento) {
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        modelo.setRowCount(0);
+        File archivo = new File("./GuardadoDatos/DetalleTransacciones.txt");
+        if (!archivo.exists()) {
+            return;
+        }
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato.length == 6 && dato[0].trim().equals(Documento)) {
+                    modelo.addRow(new Object[]{
+                        dato[0].trim(),
+                        Integer.parseInt(dato[1].trim()),
+                        dato[2].trim(),
+                        new BigDecimal(dato[3].trim()),
+                        new BigDecimal(dato[4].trim()),
+                        dato[5].trim()
+                    });
+                }
+            }
+            calcularMonto();
+        } catch (IOException | NumberFormatException e) {
+            modelo.setRowCount(0);
+            BtGuardar.setEnabled(false);
+            BAgregar.setEnabled(false);
+            JOptionPane.showMessageDialog(this,"Error cargando detalles: " + e.getMessage());
+        }
+    }
 
+    private void buscarDocumento() {
+        String numero = Nro_Docu.getText().trim();
+        documentoExiste = false;
+        documentoActualizado = false;
+        documentoVerificado = "";
+        
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
+        modelo.setRowCount(0);
+        limpiarDetalle();
+        
+        Tipo_Docu.setSelectedIndex(0);
+        Tipo_Docu.setEnabled(true);
+        Descripción_Docu.setText("");
+        Descripción_Docu.setEditable(true);
+        Monto_Transaccion.setText("0.00");
+        Fecha_Docu.setDate(new java.util.Date());
+        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
+        
+        BtGuardar.setEnabled(false);
+        BAgregar.setEnabled(false);
+        
+        if (numero.isEmpty()) {
+            return;
+        }
+        File archivo = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+        
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato[0].trim().equals(numero)) {
+                    if (dato.length != 8) {
+                    JOptionPane.showMessageDialog(this,"El documento tiene un formato incorrecto");
+                    return;
+                    }
+                    documentoExiste = true;
+                    documentoActualizado = Boolean.parseBoolean(dato[7].trim());
+                    
+                    if (documentoActualizado) {
+                        JOptionPane.showMessageDialog(this,
+                                "Transacción ha sido Actualizada","Error",JOptionPane.ERROR_MESSAGE);
+                        Tipo_Docu.setEnabled(false);
+                        Descripción_Docu.setEditable(false);
+                        return;
+                    }
+                    Fecha_Docu.setDate(new SimpleDateFormat("dd/MM/yyyy").parse(dato[1].trim()));
+                    
+                    Tipo_Docu.setSelectedItem(dato[2].trim());
+                    Descripción_Docu.setText(dato[3].trim());
+                    Hora_Doc.setText(dato[4].trim());
+                    Monto_Transaccion.setText(dato[5].trim());
+                    documentoVerificado = numero;
+                    BtGuardar.setEnabled(true);
+                    BAgregar.setEnabled(true);
+                    cargarDetalle(numero);
+                    
+                    return;
+                }
+            }
+            documentoVerificado = numero;
+            BtGuardar.setEnabled(true);
+            BAgregar.setEnabled(true);
+            Descripción_Docu.requestFocus();
+        
+        } catch (Exception e) {
+            BtGuardar.setEnabled(false);
+            BAgregar.setEnabled(false);
+            
+            JOptionPane.showMessageDialog(this,"Error buscando documento: " + e.getMessage());
+        }
+    }
+    private void calcularMonto() {
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+
+        double TotalDebito = 0;
+        double TotalCredito = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            TotalDebito += Double.parseDouble(
+                modelo.getValueAt(i, 3).toString());
+            TotalCredito += Double.parseDouble(
+                modelo.getValueAt(i, 4).toString());
+        }
+        Monto_Transaccion.setText(String.format(java.util.Locale.US, "%.2f",Math.max(TotalDebito, TotalCredito)));
+    }
+    private void limpiarDetalle() {
+        N_Cuenta.setText("");
+        Cuenta_Contable.setText("");
+        Valor_Debito.setText("");
+        Valor_Credito.setText("");
+        Comentario.setText("");
+        Valor_Debito.setEnabled(false);
+        Valor_Credito.setEnabled(false);
+        N_Cuenta.requestFocus();
+    }
+    private boolean validarDocumento() {
+        if (!Nro_Docu.getText().trim().equals(documentoVerificado)) {
+            JOptionPane.showMessageDialog(this,"Debe verificar el número de documento primero");
+            Nro_Docu.requestFocus();
+            return false;
+        }
+        if (Nro_Docu.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,"Debe digitar el número de documento");
+            Nro_Docu.requestFocus();
+            return false;
+        }
+        if (Tipo_Docu.getSelectedItem() == null) {
+        JOptionPane.showMessageDialog(this,"Debe seleccionar el tipo de documento");
+        return false;
+        }
+        if (Descripción_Docu.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(this,"Debe digitar una descripción");
+        Descripción_Docu.requestFocus();
+        return false;
+        }
+        if (Fecha_Docu.getDate() == null) {
+        JOptionPane.showMessageDialog(this,"La fecha es obligatoria");
+        return false;
+        }
+        if (documentoActualizado) {
+        JOptionPane.showMessageDialog(this,"Transacción ha sido Actualizada");
+        return false;
+        }
+        return true;
+    }
+    private boolean validarTotales() {
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        BigDecimal TotalDebito = BigDecimal.ZERO;
+        BigDecimal TotalCredito = BigDecimal.ZERO;
+        if (modelo.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,"Debe agregar movimientos a la transacción");
+            return false;
+        }
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            String cuenta = modelo.getValueAt(i, 2).toString();
+            if (!esCuentaDetalle(cuenta)) {
+                JOptionPane.showMessageDialog(this,"La cuenta " + cuenta + " no es válida o no es de tipo Detalle");
+                return false;
+            }
+            BigDecimal Debito = new BigDecimal(modelo.getValueAt(i, 3).toString());
+            BigDecimal Credito = new BigDecimal(modelo.getValueAt(i, 4).toString());
+            TotalDebito = TotalDebito.add(Debito);
+            TotalCredito = TotalCredito.add(Credito);
+        }
+        if (TotalDebito.compareTo(TotalCredito) != 0) {
+            JOptionPane.showMessageDialog(this,"La suma de los débitos y créditos no cuadra."
+                    + "\nTotal débito: " + TotalDebito
+                    + "\nTotal crédito: " + TotalCredito,
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        if (TotalDebito.signum() <= 0) {JOptionPane.showMessageDialog(this,"El monto debe ser mayor que cero");
+        return false;
+        }
+        Monto_Transaccion.setText(TotalDebito.toPlainString());
+        return true;
+    }
+    private void limpiarTransaccion() {
+        Nro_Docu.setText("");
+        Tipo_Docu.setSelectedIndex(0);
+        Tipo_Docu.setEnabled(true);
+        Descripción_Docu.setText("");
+        Descripción_Docu.setEditable(true);
+        Fecha_Docu.setDate(new java.util.Date());
+        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
+        Monto_Transaccion.setText("0.00");
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
+        modelo.setRowCount(0);
+        limpiarDetalle();
+        documentoExiste = false;
+        documentoActualizado = false;
+        BtGuardar.setEnabled(false);
+        Nro_Docu.requestFocus();
+        BAgregar.setEnabled(false);
+        documentoVerificado = "";
+    }
+    private void guardarTransaccion(){
+        String Documento = Nro_Docu.getText().trim();
+        String Fecha = new SimpleDateFormat("dd/MM/yyyy").format(Fecha_Docu.getDate());
+        String Tipo = Tipo_Docu.getSelectedItem().toString();
+        String Descripcion = Descripción_Docu.getText().trim();
+        String Hora = Hora_Doc.getText().trim();
+        String Monto = Monto_Transaccion.getText().trim();
+        
+        File Cabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+        File Detalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
+        
+        ArrayList<String> DatosCabecera = new ArrayList<>();
+        ArrayList<String> DatosDetalle = new ArrayList<>();
+        try {
+            if (Documento.contains(" - ")|| Descripcion.contains(" - ")) {
+                JOptionPane.showMessageDialog(this,"No puede utilizar el separador ' - '");
+                return;
+            }
+            if (Cabecera.exists()) {
+                try (BufferedReader brd = new BufferedReader(new FileReader(Cabecera))) {
+                    String linea;
+                    while ((linea = brd.readLine()) != null) {
+                        String[] dato = linea.split(" - ", -1);
+                        if (dato[0].trim().equals(Documento)) {
+                            if (dato.length != 8) {
+                                JOptionPane.showMessageDialog(this,"El documento tiene un formato incorrecto");
+                                return;
+                            }
+                            if (Boolean.parseBoolean(dato[7].trim())) {
+                                JOptionPane.showMessageDialog(this,"Transacción ha sido Actualizada");
+                                return;
+                            }
+                        } else {
+                            DatosCabecera.add(linea);
+                        }
+                    }
+                }
+            }
+        DatosCabecera.add(
+                Documento + " - "
+                + Fecha + " - "
+                + Tipo + " - "
+                + Descripcion + " - "
+                + Hora + " - "
+                + Monto + " - "
+                + "" + " - "
+                + "false"
+        );
+
+        if (Detalle.exists()) {
+            try (BufferedReader brd = new BufferedReader(new FileReader(Detalle))) {
+                String linea;
+                while ((linea = brd.readLine()) != null) {
+                    String[] dato = linea.split(" - ", -1);
+                    if (!dato[0].trim().equals(Documento)) {
+                        DatosDetalle.add(linea);
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+
+            String NroDoc = modelo.getValueAt(i, 0).toString();
+            String Secuencia = modelo.getValueAt(i, 1).toString();
+            String Cuenta = modelo.getValueAt(i, 2).toString();
+            String Debito = modelo.getValueAt(i, 3).toString();
+            String Credito = modelo.getValueAt(i, 4).toString();
+            String Coment = modelo.getValueAt(i, 5).toString();
+
+            if (!NroDoc.equals(Documento)) {
+
+                JOptionPane.showMessageDialog(this,
+                        "Existen movimientos de otro documento");
+                return;
+            }
+
+            if (Coment.contains(" - ")) {
+
+                JOptionPane.showMessageDialog(this,
+                        "El comentario contiene un separador no permitido");
+                return;
+            }
+
+            DatosDetalle.add(
+                    NroDoc + " - "
+                    + Secuencia + " - "
+                    + Cuenta + " - "
+                    + Debito + " - "
+                    + Credito + " - "
+                    + Coment
+            );
+        }
+
+        try (BufferedWriter bw =new BufferedWriter(new FileWriter(Cabecera))) {
+            for (String linea : DatosCabecera) {
+                bw.write(linea);
+                bw.newLine();
+            }
+        }
+
+        try (BufferedWriter bw =
+                new BufferedWriter(new FileWriter(Detalle))) {
+
+            for (String linea : DatosDetalle) {
+
+                bw.write(linea);
+                bw.newLine();
+            }
+        }
+        JOptionPane.showMessageDialog(this,"Transacción guardada correctamente");
+
+        limpiarTransaccion();
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "Error al guardar: " + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BAgregar;
+    private javax.swing.JButton BLimpia;
     private javax.swing.JButton BtGuardar;
     private javax.swing.JButton BtVolver;
+    private javax.swing.JTextField Comentario;
+    private javax.swing.JTextField Cuenta_Contable;
+    private javax.swing.JTextField Descripción_Docu;
+    private com.toedter.calendar.JDateChooser Fecha_Docu;
+    private javax.swing.JTextField Hora_Doc;
     private javax.swing.JMenu MMantenimiento1;
     private javax.swing.JMenuItem MmUsuario1;
     private javax.swing.JMenuItem MnTransacciones1;
-    private javax.swing.JTextField TComentario;
-    private javax.swing.JTextField TCuenta;
-    private javax.swing.JTextField TDescripcion;
-    private javax.swing.JTextField TMonto;
-    private javax.swing.JTextField TNcuenta;
-    private javax.swing.JTextField TNumero;
-    private javax.swing.JButton Talinea;
-    private javax.swing.JTextField Tcredito;
-    private javax.swing.JTextField Tdebito1;
-    private com.toedter.calendar.JDateChooser Tfecha;
-    private javax.swing.JTextField Thora;
-    private javax.swing.JComboBox<String> TtipoD;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JTextField Monto_Transaccion;
+    private javax.swing.JTextField N_Cuenta;
+    private javax.swing.JTextField Nro_Docu;
+    private javax.swing.JTable TablaTransacciones;
+    private javax.swing.JComboBox<String> Tipo_Docu;
+    private javax.swing.JTextField Valor_Credito;
+    private javax.swing.JTextField Valor_Debito;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -1155,6 +1638,5 @@ public class Ptransaccion extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable1;
-    private javax.swing.JTable jTable2;
     // End of variables declaration//GEN-END:variables
 }

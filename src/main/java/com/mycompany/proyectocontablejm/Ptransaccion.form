@@ -145,7 +145,7 @@
                               <EmptySpace min="-2" pref="538" max="-2" attributes="0"/>
                               <Component id="BtGuardar" min="-2" pref="94" max="-2" attributes="0"/>
                               <EmptySpace type="separate" max="-2" attributes="0"/>
-                              <Component id="jButton2" min="-2" pref="94" max="-2" attributes="0"/>
+                              <Component id="BLimpia" min="-2" pref="94" max="-2" attributes="0"/>
                               <EmptySpace type="separate" max="-2" attributes="0"/>
                               <Component id="BtVolver" min="-2" pref="94" max="-2" attributes="0"/>
                           </Group>
@@ -176,7 +176,7 @@
               <EmptySpace max="32767" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="BtGuardar" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="jButton2" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="BLimpia" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="BtVolver" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="13" max="-2" attributes="0"/>
@@ -202,7 +202,7 @@
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="BtGuardarActionPerformed"/>
       </Events>
     </Component>
-    <Component class="javax.swing.JButton" name="jButton2">
+    <Component class="javax.swing.JButton" name="BLimpia">
       <Properties>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Bahnschrift" size="14" style="1"/>
@@ -210,7 +210,7 @@
         <Property name="text" type="java.lang.String" value="Limpiar"/>
       </Properties>
       <Events>
-        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton2ActionPerformed"/>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="BLimpiaActionPerformed"/>
       </Events>
     </Component>
     <Container class="javax.swing.JPanel" name="jPanel3">
@@ -226,7 +226,7 @@
                               <Component id="jLabel3" alignment="0" min="-2" pref="203" max="-2" attributes="0"/>
                               <Group type="102" alignment="0" attributes="0">
                                   <Group type="103" groupAlignment="0" attributes="0">
-                                      <Component id="TNcuenta" alignment="0" min="-2" pref="135" max="-2" attributes="0"/>
+                                      <Component id="N_Cuenta" alignment="0" min="-2" pref="135" max="-2" attributes="0"/>
                                       <Group type="102" alignment="0" attributes="0">
                                           <EmptySpace min="6" pref="6" max="-2" attributes="0"/>
                                           <Component id="jLabel5" min="-2" pref="89" max="-2" attributes="0"/>
@@ -241,14 +241,14 @@
                                           <EmptySpace min="-2" pref="28" max="-2" attributes="0"/>
                                       </Group>
                                       <Group type="102" attributes="0">
-                                          <Component id="TCuenta" min="-2" pref="188" max="-2" attributes="0"/>
+                                          <Component id="Cuenta_Contable" min="-2" pref="188" max="-2" attributes="0"/>
                                           <EmptySpace max="32767" attributes="0"/>
-                                          <Component id="Tdebito1" min="-2" pref="111" max="-2" attributes="0"/>
+                                          <Component id="Valor_Debito" min="-2" pref="111" max="-2" attributes="0"/>
                                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                       </Group>
                                   </Group>
                                   <Group type="103" groupAlignment="0" attributes="0">
-                                      <Component id="Tcredito" alignment="0" min="-2" pref="111" max="-2" attributes="0"/>
+                                      <Component id="Valor_Credito" alignment="0" min="-2" pref="111" max="-2" attributes="0"/>
                                       <Component id="jLabel7" alignment="0" min="-2" pref="89" max="-2" attributes="0"/>
                                   </Group>
                                   <EmptySpace max="-2" attributes="0"/>
@@ -258,9 +258,9 @@
                                           <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                                       </Group>
                                       <Group type="102" alignment="0" attributes="0">
-                                          <Component id="TComentario" min="-2" pref="135" max="-2" attributes="0"/>
+                                          <Component id="Comentario" min="-2" pref="135" max="-2" attributes="0"/>
                                           <EmptySpace pref="9" max="32767" attributes="0"/>
-                                          <Component id="Talinea" min="-2" max="-2" attributes="0"/>
+                                          <Component id="BAgregar" min="-2" max="-2" attributes="0"/>
                                       </Group>
                                   </Group>
                               </Group>
@@ -292,12 +292,12 @@
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="TComentario" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="Tcredito" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="Tdebito1" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="TCuenta" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="TNcuenta" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="Talinea" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="Comentario" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="Valor_Credito" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="Valor_Debito" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="Cuenta_Contable" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="N_Cuenta" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="BAgregar" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="jScrollPane2" min="-2" pref="181" max="-2" attributes="0"/>
@@ -312,31 +312,38 @@
             <Property name="text" type="java.lang.String" value="Detalle de la transaccion"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JTextField" name="TNcuenta">
+        <Component class="javax.swing.JTextField" name="N_Cuenta">
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="TNcuentaActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="N_CuentaActionPerformed"/>
+            <EventHandler event="keyReleased" listener="java.awt.event.KeyListener" parameters="java.awt.event.KeyEvent" handler="N_CuentaKeyReleased"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JTextField" name="TCuenta">
+        <Component class="javax.swing.JTextField" name="Cuenta_Contable">
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="TCuentaActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="Cuenta_ContableActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JTextField" name="Tcredito">
-        </Component>
-        <Component class="javax.swing.JTextField" name="Tdebito1">
-        </Component>
-        <Component class="javax.swing.JTextField" name="TComentario">
+        <Component class="javax.swing.JTextField" name="Valor_Credito">
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="TComentarioActionPerformed"/>
+            <EventHandler event="keyReleased" listener="java.awt.event.KeyListener" parameters="java.awt.event.KeyEvent" handler="Valor_CreditoKeyReleased"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JButton" name="Talinea">
+        <Component class="javax.swing.JTextField" name="Valor_Debito">
+          <Events>
+            <EventHandler event="keyReleased" listener="java.awt.event.KeyListener" parameters="java.awt.event.KeyEvent" handler="Valor_DebitoKeyReleased"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JTextField" name="Comentario">
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ComentarioActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="BAgregar">
           <Properties>
             <Property name="text" type="java.lang.String" value="+Agregar"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="TalineaActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="BAgregarActionPerformed"/>
           </Events>
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel4">
@@ -371,7 +378,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
-            <Component class="javax.swing.JTable" name="jTable2">
+            <Component class="javax.swing.JTable" name="TablaTransacciones">
               <Properties>
                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                   <Table columnCount="6" rowCount="4">
@@ -418,10 +425,10 @@
                           <Group type="102" alignment="0" attributes="0">
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
-                                      <Component id="TNumero" min="-2" pref="140" max="-2" attributes="0"/>
+                                      <Component id="Nro_Docu" min="-2" pref="140" max="-2" attributes="0"/>
                                       <EmptySpace min="-2" pref="37" max="-2" attributes="0"/>
                                       <Group type="103" groupAlignment="0" attributes="0">
-                                          <Component id="TtipoD" alignment="0" min="-2" pref="170" max="-2" attributes="0"/>
+                                          <Component id="Tipo_Docu" alignment="0" min="-2" pref="170" max="-2" attributes="0"/>
                                           <Component id="jLabel12" alignment="0" min="-2" pref="135" max="-2" attributes="0"/>
                                       </Group>
                                   </Group>
@@ -429,13 +436,13 @@
                               </Group>
                               <EmptySpace min="-2" pref="41" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" attributes="0">
-                                  <Component id="Tfecha" alignment="0" min="-2" pref="144" max="-2" attributes="0"/>
+                                  <Component id="Fecha_Docu" alignment="0" min="-2" pref="144" max="-2" attributes="0"/>
                                   <Component id="jLabel13" alignment="0" min="-2" pref="135" max="-2" attributes="0"/>
                               </Group>
                               <EmptySpace min="-2" pref="82" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" max="-2" attributes="0">
                                   <Component id="jLabel14" pref="135" max="32767" attributes="0"/>
-                                  <Component id="Thora" max="32767" attributes="0"/>
+                                  <Component id="Hora_Doc" max="32767" attributes="0"/>
                               </Group>
                           </Group>
                           <Group type="102" alignment="1" attributes="0">
@@ -445,12 +452,12 @@
                                       <EmptySpace min="-2" pref="525" max="-2" attributes="0"/>
                                   </Group>
                                   <Group type="102" alignment="0" attributes="0">
-                                      <Component id="TDescripcion" min="-2" pref="309" max="-2" attributes="0"/>
+                                      <Component id="Descripción_Docu" min="-2" pref="309" max="-2" attributes="0"/>
                                       <EmptySpace min="-2" pref="305" max="-2" attributes="0"/>
                                   </Group>
                               </Group>
                               <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                  <Component id="TMonto" max="32767" attributes="0"/>
+                                  <Component id="Monto_Transaccion" max="32767" attributes="0"/>
                                   <Component id="jLabel15" pref="135" max="32767" attributes="0"/>
                               </Group>
                           </Group>
@@ -477,16 +484,16 @@
                           <EmptySpace max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="1" attributes="0">
                               <Group type="103" groupAlignment="3" attributes="0">
-                                  <Component id="TNumero" alignment="3" min="-2" max="-2" attributes="0"/>
-                                  <Component id="TtipoD" alignment="3" min="-2" max="-2" attributes="0"/>
+                                  <Component id="Nro_Docu" alignment="3" min="-2" max="-2" attributes="0"/>
+                                  <Component id="Tipo_Docu" alignment="3" min="-2" max="-2" attributes="0"/>
                               </Group>
-                              <Component id="Tfecha" min="-2" max="-2" attributes="0"/>
+                              <Component id="Fecha_Docu" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                       <Group type="102" alignment="1" attributes="0">
                           <Component id="jLabel14" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
-                          <Component id="Thora" min="-2" max="-2" attributes="0"/>
+                          <Component id="Hora_Doc" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
@@ -496,8 +503,8 @@
                   </Group>
                   <EmptySpace max="32767" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="TDescripcion" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="TMonto" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="Descripción_Docu" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="Monto_Transaccion" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="17" max="-2" attributes="0"/>
               </Group>
@@ -510,30 +517,32 @@
             <Property name="text" type="java.lang.String" value="Datos del documento"/>
           </Properties>
         </Component>
-        <Component class="com.toedter.calendar.JDateChooser" name="Tfecha">
+        <Component class="com.toedter.calendar.JDateChooser" name="Fecha_Docu">
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel9">
           <Properties>
             <Property name="text" type="java.lang.String" value="N. Documento"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JTextField" name="TNumero">
+        <Component class="javax.swing.JTextField" name="Nro_Docu">
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="Nro_DocuActionPerformed"/>
+          </Events>
         </Component>
-        <Component class="javax.swing.JTextField" name="TDescripcion">
+        <Component class="javax.swing.JTextField" name="Descripci&#xf3;n_Docu">
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel11">
           <Properties>
             <Property name="text" type="java.lang.String" value="Descripcion"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JComboBox" name="TtipoD">
+        <Component class="javax.swing.JComboBox" name="Tipo_Docu">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-              <StringArray count="4">
-                <StringItem index="0" value="Item 1"/>
-                <StringItem index="1" value="Item 2"/>
-                <StringItem index="2" value="Item 3"/>
-                <StringItem index="3" value="Item 4"/>
+              <StringArray count="3">
+                <StringItem index="0" value="Factura"/>
+                <StringItem index="1" value="Ajuste"/>
+                <StringItem index="2" value="Documento interno"/>
               </StringArray>
             </Property>
           </Properties>
@@ -551,9 +560,9 @@
             <Property name="text" type="java.lang.String" value="Fecha"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JTextField" name="Thora">
+        <Component class="javax.swing.JTextField" name="Hora_Doc">
         </Component>
-        <Component class="javax.swing.JTextField" name="TMonto">
+        <Component class="javax.swing.JTextField" name="Monto_Transaccion">
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel14">
           <Properties>

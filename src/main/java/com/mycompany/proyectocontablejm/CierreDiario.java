@@ -13,6 +13,19 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -22,6 +35,7 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.AbstractBorder;
@@ -44,6 +58,233 @@ public class CierreDiario extends javax.swing.JFrame {
         initComponents();
         decorarPantalla();
         this.nivel = nivel;
+        Fecha_Inicial.setDate(new java.util.Date());
+        Fecha_Final.setDate(new java.util.Date());
+        setLocationRelativeTo(null);
+    }
+    private void procesarCierre(LocalDate inicial, LocalDate fin) {
+        File Cabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+        File Detalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
+        File Catalogo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        DateTimeFormatter formato =
+                DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(java.time.format.ResolverStyle.STRICT);
+        
+        ArrayList<String[]> cabeceras = new ArrayList<>();
+        ArrayList<String[]> detalles = new ArrayList<>();
+        
+        LinkedHashMap<String, String[]> cuentas =new LinkedHashMap<>();
+        
+        int procesadas = 0;
+        try {
+            try (BufferedReader br = new BufferedReader(new FileReader(Catalogo))) {
+                String linea;
+                while ((linea = br.readLine()) != null) {
+                    if (linea.trim().isEmpty()) continue;
+                    String[] dato = linea.split(" - ", -1);
+                    if (dato.length != 11) {throw new IOException("Formato incorrecto en el catálogo");
+                    }
+                    if (cuentas.putIfAbsent(dato[0].trim(), dato) != null) {
+                        throw new IOException("Cuenta duplicada: " + dato[0]);
+                    }
+                }
+            }
+
+            HashSet<String> documentos = new HashSet<>();
+            try (BufferedReader br = new BufferedReader(new FileReader(Cabecera))) {
+                String linea;
+                while ((linea = br.readLine()) != null) {
+                    if (linea.trim().isEmpty()) continue;
+                    String[] dato = linea.split(" - ", -1);
+                    if (dato.length != 8) {
+                        throw new IOException("Formato incorrecto en la cabecera");
+                    }
+                    if (!documentos.add(dato[0].trim())) {
+                        throw new IOException("Documento duplicado: " + dato[0]);
+                    }
+                    cabeceras.add(dato);
+                }
+            }
+            try (BufferedReader br = new BufferedReader(new FileReader(Detalle))) {
+                String linea;
+                while ((linea = br.readLine()) != null) {
+                    if (linea.trim().isEmpty()) continue;
+                    String[] dato = linea.split(" - ", -1);
+                    if (dato.length != 6) {
+                        throw new IOException("Formato incorrecto en el detalle");
+                    }
+                    detalles.add(dato);
+                }
+            }
+            for (String[] cab : cabeceras) {
+                String documento = cab[0].trim();
+                LocalDate fecha = LocalDate.parse(cab[1].trim(), formato);
+                String estado = cab[7].trim();
+                if (estado.equalsIgnoreCase("true")) {
+                    continue;
+                }
+                if (!estado.equalsIgnoreCase("false")) {
+                    throw new IOException("Estado incorrecto: " + documento);
+                }
+                if (fecha.isBefore(inicial) || fecha.isAfter(fin)) {
+                    continue;
+                }
+                BigDecimal totalDebito = BigDecimal.ZERO;
+                BigDecimal totalCredito = BigDecimal.ZERO;
+                ArrayList<String[]> movimientos =new ArrayList<>();
+                for (String[] det : detalles) {
+                    if (det[0].trim().equals(documento)) {
+                        BigDecimal debito = new BigDecimal(det[3].trim());
+                        BigDecimal credito = new BigDecimal(det[4].trim());
+                        if (debito.signum() < 0 || credito.signum() < 0 || (debito.signum() > 0
+                            && credito.signum() > 0) || (debito.signum() == 0 && credito.signum() == 0)) {
+                            throw new IOException("Movimiento incorrecto: "+ documento);
+                        }
+                        totalDebito = totalDebito.add(debito);
+                        totalCredito = totalCredito.add(credito);
+                        movimientos.add(det);
+                    }
+                }
+                if (movimientos.isEmpty()) {
+                    throw new IOException("El documento " + documento + " no tiene movimientos");
+                }
+                if (totalDebito.compareTo(totalCredito) != 0) {
+                    throw new IOException("El documento " + documento+ " no está cuadrado");
+                }
+                if (totalDebito.compareTo(new BigDecimal(cab[5].trim())) != 0) {
+                    throw new IOException("El monto del documento "+ documento + " no coincide");
+                }
+                for (String[] det : movimientos) {
+                    String numeroCuenta = det[2].trim();
+                    BigDecimal debito = new BigDecimal(det[3].trim());
+                    BigDecimal credito = new BigDecimal(det[4].trim());
+                    String[] cuenta = cuentas.get(numeroCuenta);
+                    if (cuenta == null) {
+                        throw new IOException("No existe la cuenta "+ numeroCuenta);
+                    }
+                    if (!cuenta[2].trim().equalsIgnoreCase("Detalle")) {
+                        throw new IOException("La cuenta " + numeroCuenta+ " no es de tipo Detalle");
+                    }
+                    actualizarCuenta(
+                        cuentas,
+                        numeroCuenta,
+                        debito,
+                        credito,
+                        new HashSet<>()
+                    );
+                }
+                cab[6] = LocalDate.now().format(formato);
+                cab[7] = "true";
+                procesadas++;
+            }
+            if (procesadas == 0) {
+                JOptionPane.showMessageDialog(this,"No existen transacciones pendientes "+ "en el rango seleccionado");
+                return;
+            }
+            guardarCierre(Catalogo, Cabecera,cuentas, cabeceras);
+            JOptionPane.showMessageDialog(this,"Cierre diario realizado correctamente"+ "\nTransacciones procesadas: "+ procesadas);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,"Error realizando el cierre diario: "+ e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+        }
+        
+}
+    
+    private void actualizarCuenta(
+        LinkedHashMap<String, String[]> cuentas,
+        String numeroCuenta,BigDecimal debito,
+        BigDecimal credito,HashSet<String> visitadas) throws IOException {
+        
+        if (!visitadas.add(numeroCuenta)) {
+            throw new IOException("Error en la jerarquía de la cuenta "+ numeroCuenta);
+        }
+        String[] dato = cuentas.get(numeroCuenta);
+        if (dato == null) {
+            throw new IOException("No existe la cuenta " + numeroCuenta);
+        }
+        BigDecimal DebitoAcumulado =new BigDecimal(dato[8].trim());
+        BigDecimal CreditoAcumulado =new BigDecimal(dato[9].trim());
+        DebitoAcumulado = DebitoAcumulado.add(debito);
+        CreditoAcumulado = CreditoAcumulado.add(credito);
+        BigDecimal Balance;
+        if (esOrigenDeudor(dato[5].trim())) {
+            Balance = DebitoAcumulado.subtract(CreditoAcumulado);
+        } else {
+            Balance = CreditoAcumulado.subtract(DebitoAcumulado);
+        }
+        dato[8] = DebitoAcumulado.setScale(2).toPlainString();
+        dato[9] = CreditoAcumulado.setScale(2).toPlainString();
+        dato[10] = Balance.setScale(2).toPlainString();
+        String padre = dato[4].trim();
+        
+        if (!padre.isEmpty()&& !padre.equals("0")&& !padre.equalsIgnoreCase("null")
+            && !padre.equalsIgnoreCase("Ninguna")&& !padre.equalsIgnoreCase("N/A")) {
+            actualizarCuenta(
+                cuentas,
+                padre,
+                debito,
+                credito,
+                visitadas
+            );
+        }
+    }
+    
+    private boolean esOrigenDeudor(String grupo)throws IOException {
+        grupo = grupo.trim().toUpperCase(java.util.Locale.ROOT);
+        switch (grupo) {
+            case "ACTIVO":
+            case "COSTOS":
+            case "GASTOS":
+                return true;
+            
+            case "PASIVO":
+            case "CAPITAL":
+            case "INGRESOS":
+                return false;
+            default:
+                throw new IOException("Grupo de cuenta desconocido: " + grupo);
+        }
+    }
+    
+    private void guardarCierre(
+        File Catalogo,File Cabecera,
+        LinkedHashMap<String, String[]> cuentas,
+        ArrayList<String[]> cabeceras)
+        throws IOException {
+        java.nio.file.Path rutaCatalogo = Catalogo.toPath();
+        java.nio.file.Path rutaCabecera = Cabecera.toPath();
+        
+        java.nio.file.Path respaldoCatalogo =java.nio.file.Files.createTempFile(rutaCatalogo.toAbsolutePath().getParent(),"CatalogoRespaldo-", ".bak");
+
+        java.nio.file.Path respaldoCabecera =java.nio.file.Files.createTempFile(rutaCabecera.toAbsolutePath().getParent(),"CabeceraRespaldo-", ".bak");
+
+        java.nio.file.Files.copy(rutaCatalogo,respaldoCatalogo,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        java.nio.file.Files.copy(rutaCabecera,respaldoCabecera,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        try {
+            try (BufferedWriter bw = new BufferedWriter(new FileWriter(Catalogo))) {
+                for (String[] dato : cuentas.values()) {
+                    bw.write(String.join(" - ", dato));
+                    bw.newLine();
+                }
+            }
+            try (BufferedWriter bw = new BufferedWriter(new FileWriter(Cabecera))) {
+                for (String[] dato : cabeceras) {
+                    bw.write(String.join(" - ", dato));
+                    bw.newLine();
+                }
+            }
+        } catch (IOException e) {
+            try {
+                java.nio.file.Files.copy(respaldoCatalogo,rutaCatalogo,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException error) {
+                e.addSuppressed(error);
+            }
+            try {
+                java.nio.file.Files.copy(
+                        respaldoCabecera,rutaCabecera,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException error) {
+                e.addSuppressed(error);
+            }
+            throw e;
+        }
     }
 
     private void decorarPantalla() {
@@ -200,10 +441,10 @@ public class CierreDiario extends javax.swing.JFrame {
         c.insets = new Insets(10, 22, 20, 22);
 
         c.gridx = 0;
-        tarjeta.add(crearCampoFecha("Fecha inicial", jDateChooser1), c);
+        tarjeta.add(crearCampoFecha("Fecha inicial", Fecha_Inicial), c);
 
         c.gridx = 1;
-        tarjeta.add(crearCampoFecha("Fecha final", jDateChooser2), c);
+        tarjeta.add(crearCampoFecha("Fecha final", Fecha_Final), c);
 
         decorarBotonPrincipal(CProcesar);
         CProcesar.setText("Procesar cierre");
@@ -374,9 +615,9 @@ public class CierreDiario extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jDateChooser1 = new com.toedter.calendar.JDateChooser();
+        Fecha_Inicial = new com.toedter.calendar.JDateChooser();
         jLabel2 = new javax.swing.JLabel();
-        jDateChooser2 = new com.toedter.calendar.JDateChooser();
+        Fecha_Final = new com.toedter.calendar.JDateChooser();
         CProcesar = new javax.swing.JButton();
         CSalir = new javax.swing.JButton();
         jMenuBar1 = new javax.swing.JMenuBar();
@@ -399,8 +640,10 @@ public class CierreDiario extends javax.swing.JFrame {
         jLabel2.setText("Fecha final");
 
         CProcesar.setText("Procesar");
+        CProcesar.addActionListener(this::CProcesarActionPerformed);
 
         CSalir.setText("Salir");
+        CSalir.addActionListener(this::CSalirActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -412,11 +655,11 @@ public class CierreDiario extends javax.swing.JFrame {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(49, 49, 49)
-                        .addComponent(jDateChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(Fecha_Inicial, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(49, 49, 49)
-                        .addComponent(jDateChooser2, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(Fecha_Final, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(191, 191, 191))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -430,12 +673,12 @@ public class CierreDiario extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(138, 138, 138)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jDateChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Fecha_Inicial, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel1))
                 .addGap(98, 98, 98)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel2)
-                    .addComponent(jDateChooser2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(Fecha_Final, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 88, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(CProcesar)
@@ -508,6 +751,24 @@ public class CierreDiario extends javax.swing.JFrame {
         panel.setVisible(true);
     }//GEN-LAST:event_jMenuItem2ActionPerformed
 
+    private void CProcesarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CProcesarActionPerformed
+        if (Fecha_Inicial.getDate() == null || Fecha_Final.getDate() == null) {
+            JOptionPane.showMessageDialog(this,"Debe seleccionar ambas fechas");
+            return;
+        }
+        LocalDate Inicial = Fecha_Inicial.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate Final = Fecha_Final.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        
+        if (Final.isBefore(Inicial)) {JOptionPane.showMessageDialog(this,"La fecha final no puede ser menor que la inicial");
+        return;
+        }
+        procesarCierre(Inicial, Final);
+    }//GEN-LAST:event_CProcesarActionPerformed
+
+    private void CSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CSalirActionPerformed
+        dispose();
+    }//GEN-LAST:event_CSalirActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -533,14 +794,15 @@ public class CierreDiario extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> new CierreDiario().setVisible(true));
     }
 
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton CProcesar;
     private javax.swing.JButton CSalir;
+    private com.toedter.calendar.JDateChooser Fecha_Final;
+    private com.toedter.calendar.JDateChooser Fecha_Inicial;
     private javax.swing.JMenu MMantenimiento;
     private javax.swing.JMenuItem MmUsuario;
     private javax.swing.JMenuItem MnTransacciones;
-    private com.toedter.calendar.JDateChooser jDateChooser1;
-    private com.toedter.calendar.JDateChooser jDateChooser2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JMenu jMenu2;
