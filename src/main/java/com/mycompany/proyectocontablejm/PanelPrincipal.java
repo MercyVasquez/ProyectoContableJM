@@ -363,7 +363,6 @@ Image imagen = escalarAltaCalidad(
         jMenu4.setText("Procesos");
 
         MmCierrediario.setText("Cierre diario");
-        MmCierrediario.addActionListener(this::MmCierrediarioActionPerformed);
         jMenu4.add(MmCierrediario);
 
         jMenuBar1.add(jMenu4);
@@ -408,10 +407,6 @@ Image imagen = escalarAltaCalidad(
         Ptransaccion transaccion = new Ptransaccion();
         transaccion.setVisible(true);
     }//GEN-LAST:event_MnTransaccionesActionPerformed
-
-    private void MmCierrediarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCierrediarioActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_MmCierrediarioActionPerformed
 
     /**
      * @param args the command line arguments

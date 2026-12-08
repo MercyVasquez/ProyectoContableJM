@@ -90,7 +90,7 @@
 210602 - Otras Cuentas por Pagar - Detalle - 4 - 2106 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 22 - Pasivos a Largo Plazo - General - 2 - 2 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 2201 - Documentos por Pagar - Detalle - 3 - 22 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-3 - Fjungkook - General - 1 - 0 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+3 - jungkook - General - 1 - 0 - Ingresos - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 31 - Capital Invertido - General - 2 - 3 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 3101 - Capital Social - Detalle - 3 - 31 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 3102 - Dividendos - Detalle - 3 - 31 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00

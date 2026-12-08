@@ -2,7 +2,6 @@ package com.mycompany.proyectocontablejm;
 
 import com.mycompany.proyectocontablejm.PanelInfo;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -22,119 +21,34 @@ public class Login extends javax.swing.JFrame {
     private final Color GRIS_TEXTO = new Color(99, 112, 140);
 
     public Login() {
-        initComponents();
-        cargarLogo();
-        decorarLogin();
-    }
-
+    initComponents();
+    cargarLogo();
+    decorarLogin();
+}
     private void cargarLogo() {
-        java.net.URL ruta = getClass().getResource(
-                "/com/mycompany/proyectocontablejm/LogoSinL.png"
-        );
+    java.net.URL ruta = getClass().getResource(
+            "/com/mycompany/proyectocontablejm/JMLogo.png"
+    );
 
-        ImageIcon original = null;
-
-        if (ruta != null) {
-            original = new ImageIcon(ruta);
-        } else {
-            File archivo = new File(
-                    "src/main/java/com/mycompany/proyectocontablejm/LogoSinL.png"
-            );
-
-            if (archivo.exists()) {
-                original = new ImageIcon(archivo.getAbsolutePath());
-            }
-        }
-
-        if (original == null || original.getIconWidth() <= 0) {
-            jLabel5.setIcon(null);
-            jLabel5.setText("JM");
-            jLabel5.setFont(new Font("Bahnschrift", Font.BOLD, 58));
-            jLabel5.setForeground(AZUL_OSCURO);
-            jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
-            return;
-        }
-
-        jLabel5.setIcon(crearLogoRecortado(original, 285, 175));
-        jLabel5.setText("");
-        jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
-        jLabel5.setVerticalAlignment(SwingConstants.BOTTOM);
+    if (ruta == null) {
+        ruta = getClass().getResource("/JMLogo.png");
     }
 
-    private ImageIcon crearLogoRecortado(
-            ImageIcon iconoOriginal,
-            int anchoMaximo,
-            int altoMaximo
-    ) {
-        int anchoOriginal = iconoOriginal.getIconWidth();
-        int altoOriginal = iconoOriginal.getIconHeight();
-
-        BufferedImage imagenOriginal = new BufferedImage(
-                anchoOriginal,
-                altoOriginal,
-                BufferedImage.TYPE_INT_ARGB
-        );
-
-        Graphics2D g2 = imagenOriginal.createGraphics();
-        g2.drawImage(iconoOriginal.getImage(), 0, 0, null);
-        g2.dispose();
-
-        int minimoX = anchoOriginal;
-        int minimoY = altoOriginal;
-        int maximoX = -1;
-        int maximoY = -1;
-
-        for (int y = 0; y < altoOriginal; y++) {
-            for (int x = 0; x < anchoOriginal; x++) {
-                int pixel = imagenOriginal.getRGB(x, y);
-
-                int alpha = (pixel >> 24) & 0xff;
-                int rojo = (pixel >> 16) & 0xff;
-                int verde = (pixel >> 8) & 0xff;
-                int azul = pixel & 0xff;
-
-                boolean esBlanco = rojo > 245 && verde > 245 && azul > 245;
-                boolean tieneColor = alpha > 10 && !esBlanco;
-
-                if (tieneColor) {
-                    minimoX = Math.min(minimoX, x);
-                    minimoY = Math.min(minimoY, y);
-                    maximoX = Math.max(maximoX, x);
-                    maximoY = Math.max(maximoY, y);
-                }
-            }
-        }
-
-        if (maximoX == -1 || maximoY == -1) {
-            return iconoOriginal;
-        }
-
-        int anchoRecorte = maximoX - minimoX + 1;
-        int altoRecorte = maximoY - minimoY + 1;
-
-        BufferedImage imagenRecortada = imagenOriginal.getSubimage(
-                minimoX,
-                minimoY,
-                anchoRecorte,
-                altoRecorte
-        );
-
-        double escala = Math.min(
-                (double) anchoMaximo / anchoRecorte,
-                (double) altoMaximo / altoRecorte
-        );
-
-        int anchoFinal = (int) (anchoRecorte * escala);
-        int altoFinal = (int) (altoRecorte * escala);
-
-        Image imagenFinal = imagenRecortada.getScaledInstance(
-                anchoFinal,
-                altoFinal,
-                Image.SCALE_SMOOTH
-        );
-
-        return new ImageIcon(imagenFinal);
+    if (ruta == null) {
+        jLabel5.setText("JM CONTABLE");
+        jLabel5.setFont(new Font("Bahnschrift", Font.BOLD, 34));
+        jLabel5.setForeground(AZUL_OSCURO);
+        return;
     }
+
+    ImageIcon original = new ImageIcon(ruta);
+    Image imagen = original.getImage().getScaledInstance(
+            370, 300, Image.SCALE_SMOOTH
+    );
+
+    jLabel5.setIcon(new ImageIcon(imagen));
+    jLabel5.setText("");
+}
 
     private void decorarLogin() {
         setTitle("JM Contable");
@@ -180,13 +94,17 @@ public class Login extends javax.swing.JFrame {
     private void crearLadoIzquierdo() {
         jPanel1.removeAll();
         jPanel1.setBackground(Color.WHITE);
-        jPanel1.setLayout(new BoxLayout(jPanel1, BoxLayout.Y_AXIS));
 
+        jPanel1.setLayout(new BoxLayout(
+                jPanel1,
+                BoxLayout.Y_AXIS
+        ));
+
+        jLabel5.setText("");
         jLabel5.setAlignmentX(CENTER_ALIGNMENT);
         jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
-        jLabel5.setVerticalAlignment(SwingConstants.BOTTOM);
-        jLabel5.setPreferredSize(new Dimension(470, 180));
-        jLabel5.setMaximumSize(new Dimension(470, 180));
+        jLabel5.setPreferredSize(new Dimension(390, 265));
+        jLabel5.setMaximumSize(new Dimension(390, 265));
 
         jLabel6.setText("Bienvenido");
         jLabel6.setAlignmentX(CENTER_ALIGNMENT);
@@ -200,25 +118,13 @@ public class Login extends javax.swing.JFrame {
         jLabel1.setFont(new Font("Bahnschrift", Font.PLAIN, 20));
         jLabel1.setForeground(GRIS_TEXTO);
 
-        JPanel bloqueBienvenida = new JPanel();
-        bloqueBienvenida.setBackground(Color.WHITE);
-        bloqueBienvenida.setLayout(
-                new BoxLayout(bloqueBienvenida, BoxLayout.Y_AXIS)
-        );
-        bloqueBienvenida.setAlignmentX(CENTER_ALIGNMENT);
-
-        bloqueBienvenida.add(jLabel5);
-        bloqueBienvenida.add(Box.createRigidArea(new Dimension(1, 0)));
-        bloqueBienvenida.add(jLabel6);
-        bloqueBienvenida.add(Box.createRigidArea(new Dimension(1, 12)));
-        bloqueBienvenida.add(jLabel1);
-
         jPanel1.add(Box.createVerticalGlue());
-        jPanel1.add(bloqueBienvenida);
+        jPanel1.add(jLabel5);
+        jPanel1.add(Box.createRigidArea(new Dimension(1, 36)));
+        jPanel1.add(jLabel6);
+        jPanel1.add(Box.createRigidArea(new Dimension(1, 12)));
+        jPanel1.add(jLabel1);
         jPanel1.add(Box.createVerticalGlue());
-
-        jPanel1.revalidate();
-        jPanel1.repaint();
     }
 
     private void crearTarjetaLogin() {
@@ -311,7 +217,6 @@ public class Login extends javax.swing.JFrame {
         } else {
             campo.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());
         }
-
         campo.setFont(new Font("Bahnschrift", Font.PLAIN, 17));
         campo.setForeground(AZUL_OSCURO);
         campo.setCaretColor(AZUL_OSCURO);
@@ -319,12 +224,7 @@ public class Login extends javax.swing.JFrame {
         campo.setOpaque(true);
         campo.setPreferredSize(new Dimension(365, 52));
         campo.setBorder(
-                new RoundedBorder(
-                        new Color(185, 202, 230),
-                        13,
-                        2
-                )
-        );
+            new RoundedBorder(new Color(185, 202, 230),13,2));
     }
 
     private void estiloBoton(

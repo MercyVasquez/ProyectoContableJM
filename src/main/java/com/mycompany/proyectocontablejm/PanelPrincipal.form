@@ -51,9 +51,6 @@
               <Properties>
                 <Property name="text" type="java.lang.String" value="Cierre diario"/>
               </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="MmCierrediarioActionPerformed"/>
-              </Events>
             </MenuItem>
           </SubComponents>
         </Menu>
