@@ -64,6 +64,7 @@ public class Ptransaccion extends javax.swing.JFrame {
     private final Color BORDE = new Color(157, 193, 238);
     private final Color CORAL = new Color(232, 92, 103);
     private JTable tablaMovimientos;
+    private int filaSeleccionada = -1;
 
     public Ptransaccion() {
         initComponents();
@@ -71,7 +72,7 @@ public class Ptransaccion extends javax.swing.JFrame {
         Monto_Transaccion.setText("0.00");
         Monto_Transaccion.setEditable(false);
         Fecha_Docu.setDate(new java.util.Date());
-        Fecha_Docu.setEnabled(false);
+        //Fecha_Docu.setEnabled(false);
         Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss")
             .format(new java.util.Date()));
         Hora_Doc.setEditable(false);
@@ -80,12 +81,391 @@ public class Ptransaccion extends javax.swing.JFrame {
         Valor_Credito.setEnabled(false);
         BtGuardar.setEnabled(false);
         BAgregar.setEnabled(false);
+        BModifica.setEnabled(false);
+        BElimina.setEnabled(false);
     }
+    private boolean esCuentaDetalle(String numero) {
+        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato.length >= 3&& dato[0].trim().equals(numero)) {
+                    return dato[2].trim().equalsIgnoreCase("Detalle");
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error: " + e);
+        }
+        return false;
+    }
+    public void buscarCuenta() {
+        String NoCuenta = N_Cuenta.getText().trim();
+        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        boolean encontrado = false;
+        Cuenta_Contable.setText("");
+        Valor_Debito.setEnabled(false);
+        Valor_Credito.setEnabled(false);
+        if (NoCuenta.isEmpty()) {
+            return;
+        }
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato.length >= 3 && dato[0].trim().equals(NoCuenta)) {
+                    Cuenta_Contable.setText(dato[1].trim());
+                    if (dato[2].trim().equalsIgnoreCase("Detalle")) {
+                        encontrado = true;
+                    }
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error: " + e);
+        }
+        Valor_Debito.setEnabled(encontrado && Valor_Credito.getText().trim().isEmpty());
+        Valor_Credito.setEnabled(encontrado && Valor_Debito.getText().trim().isEmpty());
+    }
+    private void cargarDetalle(String Documento) {
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        modelo.setRowCount(0);
+        File archivo = new File("./GuardadoDatos/DetalleTransacciones.txt");
+        if (!archivo.exists()) {
+            return;
+        }
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato.length == 6 && dato[0].trim().equals(Documento)) {
+                    modelo.addRow(new Object[]{
+                        dato[0].trim(),
+                        Integer.parseInt(dato[1].trim()),
+                        dato[2].trim(),
+                        new BigDecimal(dato[3].trim()),
+                        new BigDecimal(dato[4].trim()),
+                        dato[5].trim()
+                    });
+                }
+            }
+            calcularMonto();
+        } catch (IOException | NumberFormatException e) {
+            modelo.setRowCount(0);
+            BtGuardar.setEnabled(false);
+            BAgregar.setEnabled(false);
+            JOptionPane.showMessageDialog(this,"Error cargando detalles: " + e.getMessage());
+        }
+    }
+
+    private void buscarDocumento() {
+        String numero = Nro_Docu.getText().trim();
+        documentoExiste = false;
+        documentoActualizado = false;
+        documentoVerificado = "";
+        
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
+        modelo.setRowCount(0);
+        limpiarDetalle();
+        
+        Tipo_Docu.setSelectedIndex(0);
+        Tipo_Docu.setEnabled(true);
+        Descripción_Docu.setText("");
+        Descripción_Docu.setEditable(true);
+        Monto_Transaccion.setText("0.00");
+        Fecha_Docu.setDate(new java.util.Date());
+        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
+        
+        BtGuardar.setEnabled(false);
+        BAgregar.setEnabled(false);
+        
+        if (numero.isEmpty()) {
+            return;
+        }
+        File archivo = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+        
+        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = brd.readLine()) != null) {
+                String[] dato = linea.split(" - ", -1);
+                if (dato[0].trim().equals(numero)) {
+                    if (dato.length != 8) {
+                    JOptionPane.showMessageDialog(this,"El documento tiene un formato incorrecto");
+                    return;
+                    }
+                    documentoExiste = true;
+                    documentoActualizado = Boolean.parseBoolean(dato[7].trim());
+                    
+                    if (documentoActualizado) {
+                        JOptionPane.showMessageDialog(this,
+                                "Transacción ha sido Actualizada","Error",JOptionPane.ERROR_MESSAGE);
+                        Tipo_Docu.setEnabled(false);
+                        Descripción_Docu.setEditable(false);
+                        return;
+                    }
+                    Fecha_Docu.setDate(new SimpleDateFormat("dd/MM/yyyy").parse(dato[1].trim()));
+                    
+                    Tipo_Docu.setSelectedItem(dato[2].trim());
+                    Descripción_Docu.setText(dato[3].trim());
+                    Hora_Doc.setText(dato[4].trim());
+                    Monto_Transaccion.setText(dato[5].trim());
+                    documentoVerificado = numero;
+                    BtGuardar.setEnabled(true);
+                    BAgregar.setEnabled(true);
+                    cargarDetalle(numero);
+                    
+                    return;
+                }
+            }
+            documentoVerificado = numero;
+            BtGuardar.setEnabled(true);
+            BAgregar.setEnabled(true);
+            Descripción_Docu.requestFocus();
+        
+        } catch (Exception e) {
+            BtGuardar.setEnabled(false);
+            BAgregar.setEnabled(false);
+            
+            JOptionPane.showMessageDialog(this,"Error buscando documento: " + e.getMessage());
+        }
+    }
+    private void calcularMonto() {
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+
+        double TotalDebito = 0;
+        double TotalCredito = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            TotalDebito += Double.parseDouble(
+                modelo.getValueAt(i, 3).toString());
+            TotalCredito += Double.parseDouble(
+                modelo.getValueAt(i, 4).toString());
+        }
+        Monto_Transaccion.setText(String.format(java.util.Locale.US, "%.2f",Math.max(TotalDebito, TotalCredito)));
+    }
+    private void limpiarDetalle() {
+        N_Cuenta.setText("");
+        Cuenta_Contable.setText("");
+        Valor_Debito.setText("");
+        Valor_Credito.setText("");
+        Comentario.setText("");
+        
+        Valor_Debito.setEnabled(false);
+        Valor_Credito.setEnabled(false);
+        filaSeleccionada = -1;
+        TablaTransacciones.clearSelection();
+        BModifica.setEnabled(false);
+        BElimina.setEnabled(false);
+        N_Cuenta.requestFocus();
+    }
+    private boolean validarDocumento() {
+        if (!Nro_Docu.getText().trim().equals(documentoVerificado)) {
+            JOptionPane.showMessageDialog(this,"Debe verificar el número de documento primero");
+            Nro_Docu.requestFocus();
+            return false;
+        }
+        if (Nro_Docu.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,"Debe digitar el número de documento");
+            Nro_Docu.requestFocus();
+            return false;
+        }
+        if (Tipo_Docu.getSelectedItem() == null) {
+        JOptionPane.showMessageDialog(this,"Debe seleccionar el tipo de documento");
+        return false;
+        }
+        if (Descripción_Docu.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(this,"Debe digitar una descripción");
+        Descripción_Docu.requestFocus();
+        return false;
+        }
+        if (Fecha_Docu.getDate() == null) {
+        JOptionPane.showMessageDialog(this,"La fecha es obligatoria");
+        return false;
+        }
+        if (documentoActualizado) {
+        JOptionPane.showMessageDialog(this,"Transacción ha sido Actualizada");
+        return false;
+        }
+        return true;
+    }
+    private boolean validarTotales() {
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        BigDecimal TotalDebito = BigDecimal.ZERO;
+        BigDecimal TotalCredito = BigDecimal.ZERO;
+        if (modelo.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,"Debe agregar movimientos a la transacción");
+            return false;
+        }
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            String cuenta = modelo.getValueAt(i, 2).toString();
+            if (!esCuentaDetalle(cuenta)) {
+                JOptionPane.showMessageDialog(this,"La cuenta " + cuenta + " no es válida o no es de tipo Detalle");
+                return false;
+            }
+            BigDecimal Debito = new BigDecimal(modelo.getValueAt(i, 3).toString());
+            BigDecimal Credito = new BigDecimal(modelo.getValueAt(i, 4).toString());
+            TotalDebito = TotalDebito.add(Debito);
+            TotalCredito = TotalCredito.add(Credito);
+        }
+        if (TotalDebito.compareTo(TotalCredito) != 0) {
+            JOptionPane.showMessageDialog(this,"La suma de los débitos y créditos no cuadra."
+                    + "\nTotal débito: " + TotalDebito
+                    + "\nTotal crédito: " + TotalCredito,
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        if (TotalDebito.signum() <= 0) {JOptionPane.showMessageDialog(this,"El monto debe ser mayor que cero");
+        return false;
+        }
+        Monto_Transaccion.setText(TotalDebito.toPlainString());
+        return true;
+    }
+    private void limpiarTransaccion() {
+        Nro_Docu.setText("");
+        Tipo_Docu.setSelectedIndex(0);
+        Tipo_Docu.setEnabled(true);
+        Descripción_Docu.setText("");
+        Descripción_Docu.setEditable(true);
+        Fecha_Docu.setDate(new java.util.Date());
+        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
+        Monto_Transaccion.setText("0.00");
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
+        modelo.setRowCount(0);
+        limpiarDetalle();
+        documentoExiste = false;
+        documentoActualizado = false;
+        BtGuardar.setEnabled(false);
+        Nro_Docu.requestFocus();
+        BAgregar.setEnabled(false);
+        documentoVerificado = "";
+    }
+    private void guardarTransaccion(){
+        String Documento = Nro_Docu.getText().trim();
+        String Fecha = new SimpleDateFormat("dd/MM/yyyy").format(Fecha_Docu.getDate());
+        String Tipo = Tipo_Docu.getSelectedItem().toString();
+        String Descripcion = Descripción_Docu.getText().trim();
+        String Hora = Hora_Doc.getText().trim();
+        String Monto = Monto_Transaccion.getText().trim();
+        
+        File Cabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+        File Detalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
+        
+        ArrayList<String> DatosCabecera = new ArrayList<>();
+        ArrayList<String> DatosDetalle = new ArrayList<>();
+        try {
+            if (Documento.contains(" - ")|| Descripcion.contains(" - ")) {
+                JOptionPane.showMessageDialog(this,"No puede utilizar el separador ' - '");
+                return;
+            }
+            if (Cabecera.exists()) {
+                try (BufferedReader brd = new BufferedReader(new FileReader(Cabecera))) {
+                    String linea;
+                    while ((linea = brd.readLine()) != null) {
+                        String[] dato = linea.split(" - ", -1);
+                        if (dato[0].trim().equals(Documento)) {
+                            if (dato.length != 8) {
+                                JOptionPane.showMessageDialog(this,"El documento tiene un formato incorrecto");
+                                return;
+                            }
+                            if (Boolean.parseBoolean(dato[7].trim())) {
+                                JOptionPane.showMessageDialog(this,"Transacción ha sido Actualizada");
+                                return;
+                            }
+                        } else {
+                            DatosCabecera.add(linea);
+                        }
+                    }
+                }
+            }
+        DatosCabecera.add(
+                Documento + " - "
+                + Fecha + " - "
+                + Tipo + " - "
+                + Descripcion + " - "
+                + Hora + " - "
+                + Monto + " - "
+                + "" + " - "
+                + "false"
+        );
+
+        if (Detalle.exists()) {
+            try (BufferedReader brd = new BufferedReader(new FileReader(Detalle))) {
+                String linea;
+                while ((linea = brd.readLine()) != null) {
+                    String[] dato = linea.split(" - ", -1);
+                    if (!dato[0].trim().equals(Documento)) {
+                        DatosDetalle.add(linea);
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+
+            String NroDoc = modelo.getValueAt(i, 0).toString();
+            String Secuencia = modelo.getValueAt(i, 1).toString();
+            String Cuenta = modelo.getValueAt(i, 2).toString();
+            String Debito = modelo.getValueAt(i, 3).toString();
+            String Credito = modelo.getValueAt(i, 4).toString();
+            String Coment = modelo.getValueAt(i, 5).toString();
+
+            if (!NroDoc.equals(Documento)) {
+
+                JOptionPane.showMessageDialog(this,
+                        "Existen movimientos de otro documento");
+                return;
+            }
+
+            if (Coment.contains(" - ")) {
+
+                JOptionPane.showMessageDialog(this,
+                        "El comentario contiene un separador no permitido");
+                return;
+            }
+
+            DatosDetalle.add(
+                    NroDoc + " - "
+                    + Secuencia + " - "
+                    + Cuenta + " - "
+                    + Debito + " - "
+                    + Credito + " - "
+                    + Coment
+            );
+        }
+
+        try (BufferedWriter bw =new BufferedWriter(new FileWriter(Cabecera))) {
+            for (String linea : DatosCabecera) {
+                bw.write(linea);
+                bw.newLine();
+            }
+        }
+
+        try (BufferedWriter bw =
+                new BufferedWriter(new FileWriter(Detalle))) {
+
+            for (String linea : DatosDetalle) {
+
+                bw.write(linea);
+                bw.newLine();
+            }
+        }
+        JOptionPane.showMessageDialog(this,"Transacción guardada correctamente");
+
+        limpiarTransaccion();
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "Error al guardar: " + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
 
     private void decorarPantalla() {
         setTitle("JM Contable | Registro de transacciones");
-        setMinimumSize(new Dimension(1100, 700));
-        setSize(1200, 760);
+        setMinimumSize(new Dimension(1100, 800));
+        setSize(1200, 850);
 
         setJMenuBar(null);
 
@@ -283,7 +663,7 @@ public class Ptransaccion extends javax.swing.JFrame {
     jPanel3.removeAll();
     jPanel3.setBackground(Color.WHITE);
     jPanel3.setAlignmentX(Component.LEFT_ALIGNMENT);
-    jPanel3.setMaximumSize(new Dimension(2000, 420));
+    jPanel3.setMaximumSize(new Dimension(2000, 480));
     jPanel3.setLayout(new GridBagLayout());
     jPanel3.setBorder(
             BorderFactory.createCompoundBorder(
@@ -315,7 +695,11 @@ public class Ptransaccion extends javax.swing.JFrame {
     estiloCampo(Comentario);
 
     BAgregar.setText("+ Agregar línea");
-    decorarBotonBorde(BAgregar, AZUL);
+    BModifica.setText("/ Modifica linea");
+    BElimina.setText("- Elimina linea");
+    decorarBotonBorde(BAgregar, AZUL_OSCURO);
+    decorarBotonBorde(BModifica, AZUL);
+    decorarBotonBorde(BElimina, CORAL);
 
     GridBagConstraints c = crearRestricciones();
 
@@ -331,20 +715,30 @@ public class Ptransaccion extends javax.swing.JFrame {
     agregarCelda(jPanel3, jLabel4, Valor_Debito, 2, 1, 1);
     agregarCelda(jPanel3, jLabel7, Valor_Credito, 3, 1, 1);
     agregarCelda(jPanel3, jLabel8, Comentario, 4, 1, 1);
-
-    c.gridx = 5;
-    c.gridy = 3;
-    c.weightx = 0.25;
-    c.insets = new Insets(25, 8, 0, 0);
+    
+    JPanel botonesDetalle = new JPanel();
+    botonesDetalle.setBackground(Color.WHITE);
+    botonesDetalle.setLayout(
+        new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0)
+    );
+    botonesDetalle.add(BAgregar);
+    botonesDetalle.add(BModifica);
+    botonesDetalle.add(BElimina);
+    c.gridx = 0;
+    c.gridy = 4;
+    c.gridwidth = 6;
+    c.weightx = 1;
+    c.insets = new Insets(8, 0, 0, 0);
     c.fill = GridBagConstraints.HORIZONTAL;
-    jPanel3.add(BAgregar, c);
+
+    jPanel3.add(botonesDetalle, c);
 
     JLabel tituloTabla = new JLabel("Movimientos agregados");
     tituloTabla.setFont(new Font("Bahnschrift", Font.BOLD, 17));
     tituloTabla.setForeground(AZUL_OSCURO);
 
     c.gridx = 0;
-    c.gridy = 4;
+    c.gridy = 5;
     c.gridwidth = 6;
     c.weightx = 1;
     c.insets = new Insets(20, 0, 8, 0);
@@ -388,7 +782,17 @@ public class Ptransaccion extends javax.swing.JFrame {
     );
     tablaMovimientos.getTableHeader().setBackground(AZUL_OSCURO);
     tablaMovimientos.getTableHeader().setForeground(Color.WHITE);
-    tablaMovimientos.getTableHeader().setReorderingAllowed(false);
+    DefaultTableCellRenderer encabezado =
+        new DefaultTableCellRenderer();
+    encabezado.setBackground(AZUL_OSCURO);
+    encabezado.setForeground(Color.WHITE);
+    encabezado.setFont(new Font("Bahnschrift", Font.BOLD, 13));
+    encabezado.setHorizontalAlignment(SwingConstants.CENTER);
+    encabezado.setOpaque(true);
+    tablaMovimientos.getTableHeader().setDefaultRenderer(encabezado);
+    tablaMovimientos.getTableHeader().setPreferredSize(
+        new Dimension(0, 32)
+    );
 
     DefaultTableCellRenderer centrado =
             new DefaultTableCellRenderer();
@@ -405,7 +809,8 @@ public class Ptransaccion extends javax.swing.JFrame {
     }
 
     JScrollPane scrollTabla = new JScrollPane(tablaMovimientos);
-    scrollTabla.setPreferredSize(new Dimension(1, 115));
+    scrollTabla.setPreferredSize(new Dimension(1, 155));
+    scrollTabla.setMinimumSize(new Dimension(1, 110));
     scrollTabla.setBorder(
             BorderFactory.createLineBorder(
                     new Color(210, 220, 240)
@@ -413,7 +818,7 @@ public class Ptransaccion extends javax.swing.JFrame {
     );
 
     c.gridx = 0;
-    c.gridy = 5;
+    c.gridy = 6;
     c.gridwidth = 6;
     c.weightx = 1;
     c.weighty = 1;
@@ -730,6 +1135,8 @@ public class Ptransaccion extends javax.swing.JFrame {
         jLabel8 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
         TablaTransacciones = new javax.swing.JTable();
+        BElimina = new javax.swing.JButton();
+        BModifica = new javax.swing.JButton();
         BtVolver = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
@@ -754,7 +1161,6 @@ public class Ptransaccion extends javax.swing.JFrame {
         MnTransacciones1 = new javax.swing.JMenuItem();
         jMenu6 = new javax.swing.JMenu();
         jMenuItem8 = new javax.swing.JMenuItem();
-        jMenuItem9 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
@@ -834,77 +1240,97 @@ public class Ptransaccion extends javax.swing.JFrame {
                 "N. Documento", "Sec.", "Cuenta", "Débito", "Crédito", "Comentario"
             }
         ));
+        TablaTransacciones.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                TablaTransaccionesMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(TablaTransacciones);
+
+        BElimina.setText("- Elimina");
+        BElimina.addActionListener(this::BEliminaActionPerformed);
+
+        BModifica.setText("/ Modifica");
+        BModifica.addActionListener(this::BModificaActionPerformed);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(14, 14, 14)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(N_Cuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addGap(6, 6, 6)
-                                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(103, 103, 103)
-                                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(28, 28, 28))
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(Cuenta_Contable, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(Valor_Debito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(Valor_Credito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(0, 0, Short.MAX_VALUE))
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(Comentario, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
-                                        .addComponent(BAgregar))))))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane2)))
+                .addContainerGap()
+                .addComponent(jScrollPane2)
                 .addContainerGap())
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(N_Cuenta, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGap(6, 6, 6)
+                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(103, 103, 103)
+                                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(28, 28, 28))
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addComponent(Cuenta_Contable, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(Valor_Debito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(Valor_Credito, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(Comentario, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(BModifica)
+                    .addComponent(BElimina)
+                    .addComponent(BAgregar))
+                .addContainerGap(12, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel5)
-                        .addComponent(jLabel6)
-                        .addComponent(jLabel7)
-                        .addComponent(jLabel8)))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(14, 14, 14)
+                        .addComponent(jLabel3))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(BAgregar)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(jLabel5)
+                                .addComponent(jLabel6)
+                                .addComponent(jLabel7)
+                                .addComponent(jLabel8)))
+                        .addGap(18, 18, 18))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addComponent(BModifica)
+                        .addGap(7, 7, 7)))
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(Comentario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Valor_Credito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Valor_Debito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(Cuenta_Contable, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(N_Cuenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(BAgregar))
+                    .addComponent(BElimina))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 1, Short.MAX_VALUE))
         );
 
         BtVolver.setFont(new java.awt.Font("Bahnschrift", 1, 14)); // NOI18N
@@ -1015,6 +1441,7 @@ public class Ptransaccion extends javax.swing.JFrame {
         MMantenimiento1.add(MmUsuario1);
 
         jMenuItem3.setText("Catalogo de cuentas");
+        jMenuItem3.addActionListener(this::jMenuItem3ActionPerformed);
         MMantenimiento1.add(jMenuItem3);
 
         jMenuBar2.add(MMantenimiento1);
@@ -1022,6 +1449,7 @@ public class Ptransaccion extends javax.swing.JFrame {
         jMenu3.setText("Movimiento");
 
         MnTransacciones1.setText("Transacciones");
+        MnTransacciones1.addActionListener(this::MnTransacciones1ActionPerformed);
         jMenu3.add(MnTransacciones1);
 
         jMenuBar2.add(jMenu3);
@@ -1029,10 +1457,8 @@ public class Ptransaccion extends javax.swing.JFrame {
         jMenu6.setText("Procesos");
 
         jMenuItem8.setText("Cierre diario");
+        jMenuItem8.addActionListener(this::jMenuItem8ActionPerformed);
         jMenu6.add(jMenuItem8);
-
-        jMenuItem9.setText("Cierre fiscal");
-        jMenu6.add(jMenuItem9);
 
         jMenuBar2.add(jMenu6);
 
@@ -1194,6 +1620,136 @@ public class Ptransaccion extends javax.swing.JFrame {
        Valor_Debito.setEnabled(Valor_Credito.getText().trim().isEmpty());
     }//GEN-LAST:event_Valor_CreditoKeyReleased
 
+    private void jMenuItem8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem8ActionPerformed
+        CierreDiario cierre = new CierreDiario();
+        cierre.setVisible(true);
+    }//GEN-LAST:event_jMenuItem8ActionPerformed
+
+    private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
+                CatalogoCuentas panel = new CatalogoCuentas();
+        panel.setVisible(true);
+    }//GEN-LAST:event_jMenuItem3ActionPerformed
+
+    private void MnTransacciones1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnTransacciones1ActionPerformed
+        Ptransaccion trans = new Ptransaccion();
+        trans.setVisible(true);
+    }//GEN-LAST:event_MnTransacciones1ActionPerformed
+
+    private void BEliminaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BEliminaActionPerformed
+    
+        if (!validarDocumento() || !BtGuardar.isEnabled()) {
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        if (filaSeleccionada < 0 || filaSeleccionada >= modelo.getRowCount()) {
+            JOptionPane.showMessageDialog(this,"Debe seleccionar un movimiento");
+            return;
+        }
+        int respuesta = JOptionPane.showConfirmDialog(this,"¿Desea eliminar el movimiento seleccionado?","Confirmar eliminación",JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            modelo.removeRow(filaSeleccionada);
+            for (int i = 0; i < modelo.getRowCount(); i++) {
+                modelo.setValueAt(i + 1, i, 1);
+            }
+            calcularMonto();
+            limpiarDetalle();
+            JOptionPane.showMessageDialog(this,"Movimiento eliminado correctamente");
+        }
+
+    }//GEN-LAST:event_BEliminaActionPerformed
+
+    private void BModificaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BModificaActionPerformed
+    
+        if (!validarDocumento() || !BtGuardar.isEnabled()) {
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        
+        if (filaSeleccionada < 0 || filaSeleccionada >= modelo.getRowCount()) {
+            JOptionPane.showMessageDialog(this,"Debe seleccionar un movimiento");
+            return;
+        }
+        String Cuenta = N_Cuenta.getText().trim();
+        String Coment = Comentario.getText().trim();
+        
+        if (!esCuentaDetalle(Cuenta)) {
+            JOptionPane.showMessageDialog(this,"Debe digitar una cuenta contable válida");
+            return;
+        }
+        if (Coment.contains(" - ")) {
+            JOptionPane.showMessageDialog(this,"El comentario contiene un separador no permitido");
+            return;
+        }
+        try {
+            BigDecimal Debito = BigDecimal.ZERO;
+            BigDecimal Credito = BigDecimal.ZERO;
+            if (!Valor_Debito.getText().trim().isEmpty()) {
+                Debito = new BigDecimal(Valor_Debito.getText().trim()).setScale(2);
+            }
+            if (!Valor_Credito.getText().trim().isEmpty()) {
+                Credito = new BigDecimal(Valor_Credito.getText().trim()).setScale(2);
+            }
+            if (Debito.signum() < 0 || Credito.signum() < 0) {
+                JOptionPane.showMessageDialog(this,"No se permiten valores negativos");
+                return;
+            }
+            if (Debito.signum() == 0 && Credito.signum() == 0) {
+                JOptionPane.showMessageDialog(this,"Debe introducir un débito o crédito");
+                return;
+            }
+            if (Debito.signum() > 0 && Credito.signum() > 0) {
+                JOptionPane.showMessageDialog(this,"No puede introducir débito y crédito a la vez");
+                return;
+            }
+            modelo.setValueAt(Cuenta, filaSeleccionada, 2);
+            modelo.setValueAt(Debito, filaSeleccionada, 3);
+            modelo.setValueAt(Credito, filaSeleccionada, 4);
+            modelo.setValueAt(Coment, filaSeleccionada, 5);
+            
+            calcularMonto();
+            limpiarDetalle();
+            JOptionPane.showMessageDialog(this,"Movimiento modificado correctamente");
+        } catch (NumberFormatException | ArithmeticException e) {
+            JOptionPane.showMessageDialog(this,"Debe introducir un monto válido con máximo dos decimales");
+        }
+
+    }//GEN-LAST:event_BModificaActionPerformed
+
+    private void TablaTransaccionesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TablaTransaccionesMouseClicked
+        if (!BtGuardar.isEnabled() || documentoActualizado) {
+            return;
+        }
+        if (!Nro_Docu.getText().trim().equals(documentoVerificado)) {
+            return;
+        }
+        filaSeleccionada = TablaTransacciones.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            return;
+        }
+        filaSeleccionada = TablaTransacciones.convertRowIndexToModel(filaSeleccionada);
+        DefaultTableModel modelo =
+                (DefaultTableModel) TablaTransacciones.getModel();
+        N_Cuenta.setText(
+                modelo.getValueAt(filaSeleccionada, 2).toString());
+        Valor_Debito.setText("");
+        Valor_Credito.setText("");
+        
+        BigDecimal debito = new BigDecimal(modelo.getValueAt(filaSeleccionada, 3).toString());
+        BigDecimal credito = new BigDecimal(modelo.getValueAt(filaSeleccionada, 4).toString());
+        
+        if (debito.signum() > 0) {
+            Valor_Debito.setText(debito.toPlainString());
+        }
+        if (credito.signum() > 0) {
+            Valor_Credito.setText(credito.toPlainString());
+        }
+        Comentario.setText(modelo.getValueAt(filaSeleccionada, 5).toString());
+        buscarCuenta();
+        BModifica.setEnabled(true);
+        BElimina.setEnabled(true);
+    }//GEN-LAST:event_TablaTransaccionesMouseClicked
+
     /**
      * @param args the command line arguments
      */
@@ -1218,381 +1774,12 @@ public class Ptransaccion extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new Ptransaccion().setVisible(true));
     }
-    private boolean esCuentaDetalle(String numero) {
-        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
-        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
-            String linea;
-            while ((linea = brd.readLine()) != null) {
-                String[] dato = linea.split(" - ", -1);
-                if (dato.length >= 3&& dato[0].trim().equals(numero)) {
-                    return dato[2].trim().equalsIgnoreCase("Detalle");
-                }
-            }
-        } catch (IOException e) {
-            System.out.println("Error: " + e);
-        }
-        return false;
-    }
-    public void buscarCuenta() {
-        String NoCuenta = N_Cuenta.getText().trim();
-        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
-        boolean encontrado = false;
-        Cuenta_Contable.setText("");
-        Valor_Debito.setEnabled(false);
-        Valor_Credito.setEnabled(false);
-        if (NoCuenta.isEmpty()) {
-            return;
-        }
-        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
-            String linea;
-            while ((linea = brd.readLine()) != null) {
-                String[] dato = linea.split(" - ", -1);
-                if (dato.length >= 3 && dato[0].trim().equals(NoCuenta)) {
-                    Cuenta_Contable.setText(dato[1].trim());
-                    if (dato[2].trim().equalsIgnoreCase("Detalle")) {
-                        encontrado = true;
-                    }
-                    break;
-                }
-            }
-        } catch (IOException e) {
-            System.out.println("Error: " + e);
-        }
-        Valor_Debito.setEnabled(encontrado && Valor_Credito.getText().trim().isEmpty());
-        Valor_Credito.setEnabled(encontrado && Valor_Debito.getText().trim().isEmpty());
-    }
-    private void cargarDetalle(String Documento) {
-        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
-        modelo.setRowCount(0);
-        File archivo = new File("./GuardadoDatos/DetalleTransacciones.txt");
-        if (!archivo.exists()) {
-            return;
-        }
-        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
-            String linea;
-            while ((linea = brd.readLine()) != null) {
-                String[] dato = linea.split(" - ", -1);
-                if (dato.length == 6 && dato[0].trim().equals(Documento)) {
-                    modelo.addRow(new Object[]{
-                        dato[0].trim(),
-                        Integer.parseInt(dato[1].trim()),
-                        dato[2].trim(),
-                        new BigDecimal(dato[3].trim()),
-                        new BigDecimal(dato[4].trim()),
-                        dato[5].trim()
-                    });
-                }
-            }
-            calcularMonto();
-        } catch (IOException | NumberFormatException e) {
-            modelo.setRowCount(0);
-            BtGuardar.setEnabled(false);
-            BAgregar.setEnabled(false);
-            JOptionPane.showMessageDialog(this,"Error cargando detalles: " + e.getMessage());
-        }
-    }
 
-    private void buscarDocumento() {
-        String numero = Nro_Docu.getText().trim();
-        documentoExiste = false;
-        documentoActualizado = false;
-        documentoVerificado = "";
-        
-        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
-        modelo.setRowCount(0);
-        limpiarDetalle();
-        
-        Tipo_Docu.setSelectedIndex(0);
-        Tipo_Docu.setEnabled(true);
-        Descripción_Docu.setText("");
-        Descripción_Docu.setEditable(true);
-        Monto_Transaccion.setText("0.00");
-        Fecha_Docu.setDate(new java.util.Date());
-        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
-        
-        BtGuardar.setEnabled(false);
-        BAgregar.setEnabled(false);
-        
-        if (numero.isEmpty()) {
-            return;
-        }
-        File archivo = new File("./GuardadoDatos/CabeceraTransacciones.txt");
-        
-        try (BufferedReader brd = new BufferedReader(new FileReader(archivo))) {
-            String linea;
-            while ((linea = brd.readLine()) != null) {
-                String[] dato = linea.split(" - ", -1);
-                if (dato[0].trim().equals(numero)) {
-                    if (dato.length != 8) {
-                    JOptionPane.showMessageDialog(this,"El documento tiene un formato incorrecto");
-                    return;
-                    }
-                    documentoExiste = true;
-                    documentoActualizado = Boolean.parseBoolean(dato[7].trim());
-                    
-                    if (documentoActualizado) {
-                        JOptionPane.showMessageDialog(this,
-                                "Transacción ha sido Actualizada","Error",JOptionPane.ERROR_MESSAGE);
-                        Tipo_Docu.setEnabled(false);
-                        Descripción_Docu.setEditable(false);
-                        return;
-                    }
-                    Fecha_Docu.setDate(new SimpleDateFormat("dd/MM/yyyy").parse(dato[1].trim()));
-                    
-                    Tipo_Docu.setSelectedItem(dato[2].trim());
-                    Descripción_Docu.setText(dato[3].trim());
-                    Hora_Doc.setText(dato[4].trim());
-                    Monto_Transaccion.setText(dato[5].trim());
-                    documentoVerificado = numero;
-                    BtGuardar.setEnabled(true);
-                    BAgregar.setEnabled(true);
-                    cargarDetalle(numero);
-                    
-                    return;
-                }
-            }
-            documentoVerificado = numero;
-            BtGuardar.setEnabled(true);
-            BAgregar.setEnabled(true);
-            Descripción_Docu.requestFocus();
-        
-        } catch (Exception e) {
-            BtGuardar.setEnabled(false);
-            BAgregar.setEnabled(false);
-            
-            JOptionPane.showMessageDialog(this,"Error buscando documento: " + e.getMessage());
-        }
-    }
-    private void calcularMonto() {
-        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
-
-        double TotalDebito = 0;
-        double TotalCredito = 0;
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-            TotalDebito += Double.parseDouble(
-                modelo.getValueAt(i, 3).toString());
-            TotalCredito += Double.parseDouble(
-                modelo.getValueAt(i, 4).toString());
-        }
-        Monto_Transaccion.setText(String.format(java.util.Locale.US, "%.2f",Math.max(TotalDebito, TotalCredito)));
-    }
-    private void limpiarDetalle() {
-        N_Cuenta.setText("");
-        Cuenta_Contable.setText("");
-        Valor_Debito.setText("");
-        Valor_Credito.setText("");
-        Comentario.setText("");
-        Valor_Debito.setEnabled(false);
-        Valor_Credito.setEnabled(false);
-        N_Cuenta.requestFocus();
-    }
-    private boolean validarDocumento() {
-        if (!Nro_Docu.getText().trim().equals(documentoVerificado)) {
-            JOptionPane.showMessageDialog(this,"Debe verificar el número de documento primero");
-            Nro_Docu.requestFocus();
-            return false;
-        }
-        if (Nro_Docu.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,"Debe digitar el número de documento");
-            Nro_Docu.requestFocus();
-            return false;
-        }
-        if (Tipo_Docu.getSelectedItem() == null) {
-        JOptionPane.showMessageDialog(this,"Debe seleccionar el tipo de documento");
-        return false;
-        }
-        if (Descripción_Docu.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this,"Debe digitar una descripción");
-        Descripción_Docu.requestFocus();
-        return false;
-        }
-        if (Fecha_Docu.getDate() == null) {
-        JOptionPane.showMessageDialog(this,"La fecha es obligatoria");
-        return false;
-        }
-        if (documentoActualizado) {
-        JOptionPane.showMessageDialog(this,"Transacción ha sido Actualizada");
-        return false;
-        }
-        return true;
-    }
-    private boolean validarTotales() {
-        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
-        BigDecimal TotalDebito = BigDecimal.ZERO;
-        BigDecimal TotalCredito = BigDecimal.ZERO;
-        if (modelo.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this,"Debe agregar movimientos a la transacción");
-            return false;
-        }
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-            String cuenta = modelo.getValueAt(i, 2).toString();
-            if (!esCuentaDetalle(cuenta)) {
-                JOptionPane.showMessageDialog(this,"La cuenta " + cuenta + " no es válida o no es de tipo Detalle");
-                return false;
-            }
-            BigDecimal Debito = new BigDecimal(modelo.getValueAt(i, 3).toString());
-            BigDecimal Credito = new BigDecimal(modelo.getValueAt(i, 4).toString());
-            TotalDebito = TotalDebito.add(Debito);
-            TotalCredito = TotalCredito.add(Credito);
-        }
-        if (TotalDebito.compareTo(TotalCredito) != 0) {
-            JOptionPane.showMessageDialog(this,"La suma de los débitos y créditos no cuadra."
-                    + "\nTotal débito: " + TotalDebito
-                    + "\nTotal crédito: " + TotalCredito,
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-            return false;
-        }
-        if (TotalDebito.signum() <= 0) {JOptionPane.showMessageDialog(this,"El monto debe ser mayor que cero");
-        return false;
-        }
-        Monto_Transaccion.setText(TotalDebito.toPlainString());
-        return true;
-    }
-    private void limpiarTransaccion() {
-        Nro_Docu.setText("");
-        Tipo_Docu.setSelectedIndex(0);
-        Tipo_Docu.setEnabled(true);
-        Descripción_Docu.setText("");
-        Descripción_Docu.setEditable(true);
-        Fecha_Docu.setDate(new java.util.Date());
-        Hora_Doc.setText(new SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
-        Monto_Transaccion.setText("0.00");
-        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
-        modelo.setRowCount(0);
-        limpiarDetalle();
-        documentoExiste = false;
-        documentoActualizado = false;
-        BtGuardar.setEnabled(false);
-        Nro_Docu.requestFocus();
-        BAgregar.setEnabled(false);
-        documentoVerificado = "";
-    }
-    private void guardarTransaccion(){
-        String Documento = Nro_Docu.getText().trim();
-        String Fecha = new SimpleDateFormat("dd/MM/yyyy").format(Fecha_Docu.getDate());
-        String Tipo = Tipo_Docu.getSelectedItem().toString();
-        String Descripcion = Descripción_Docu.getText().trim();
-        String Hora = Hora_Doc.getText().trim();
-        String Monto = Monto_Transaccion.getText().trim();
-        
-        File Cabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
-        File Detalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
-        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
-        
-        ArrayList<String> DatosCabecera = new ArrayList<>();
-        ArrayList<String> DatosDetalle = new ArrayList<>();
-        try {
-            if (Documento.contains(" - ")|| Descripcion.contains(" - ")) {
-                JOptionPane.showMessageDialog(this,"No puede utilizar el separador ' - '");
-                return;
-            }
-            if (Cabecera.exists()) {
-                try (BufferedReader brd = new BufferedReader(new FileReader(Cabecera))) {
-                    String linea;
-                    while ((linea = brd.readLine()) != null) {
-                        String[] dato = linea.split(" - ", -1);
-                        if (dato[0].trim().equals(Documento)) {
-                            if (dato.length != 8) {
-                                JOptionPane.showMessageDialog(this,"El documento tiene un formato incorrecto");
-                                return;
-                            }
-                            if (Boolean.parseBoolean(dato[7].trim())) {
-                                JOptionPane.showMessageDialog(this,"Transacción ha sido Actualizada");
-                                return;
-                            }
-                        } else {
-                            DatosCabecera.add(linea);
-                        }
-                    }
-                }
-            }
-        DatosCabecera.add(
-                Documento + " - "
-                + Fecha + " - "
-                + Tipo + " - "
-                + Descripcion + " - "
-                + Hora + " - "
-                + Monto + " - "
-                + "" + " - "
-                + "false"
-        );
-
-        if (Detalle.exists()) {
-            try (BufferedReader brd = new BufferedReader(new FileReader(Detalle))) {
-                String linea;
-                while ((linea = brd.readLine()) != null) {
-                    String[] dato = linea.split(" - ", -1);
-                    if (!dato[0].trim().equals(Documento)) {
-                        DatosDetalle.add(linea);
-                    }
-                }
-            }
-        }
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-
-            String NroDoc = modelo.getValueAt(i, 0).toString();
-            String Secuencia = modelo.getValueAt(i, 1).toString();
-            String Cuenta = modelo.getValueAt(i, 2).toString();
-            String Debito = modelo.getValueAt(i, 3).toString();
-            String Credito = modelo.getValueAt(i, 4).toString();
-            String Coment = modelo.getValueAt(i, 5).toString();
-
-            if (!NroDoc.equals(Documento)) {
-
-                JOptionPane.showMessageDialog(this,
-                        "Existen movimientos de otro documento");
-                return;
-            }
-
-            if (Coment.contains(" - ")) {
-
-                JOptionPane.showMessageDialog(this,
-                        "El comentario contiene un separador no permitido");
-                return;
-            }
-
-            DatosDetalle.add(
-                    NroDoc + " - "
-                    + Secuencia + " - "
-                    + Cuenta + " - "
-                    + Debito + " - "
-                    + Credito + " - "
-                    + Coment
-            );
-        }
-
-        try (BufferedWriter bw =new BufferedWriter(new FileWriter(Cabecera))) {
-            for (String linea : DatosCabecera) {
-                bw.write(linea);
-                bw.newLine();
-            }
-        }
-
-        try (BufferedWriter bw =
-                new BufferedWriter(new FileWriter(Detalle))) {
-
-            for (String linea : DatosDetalle) {
-
-                bw.write(linea);
-                bw.newLine();
-            }
-        }
-        JOptionPane.showMessageDialog(this,"Transacción guardada correctamente");
-
-        limpiarTransaccion();
-
-    } catch (IOException e) {
-
-        JOptionPane.showMessageDialog(this,
-                "Error al guardar: " + e.getMessage(),
-                "Error",
-                JOptionPane.ERROR_MESSAGE);
-    }
-}
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BAgregar;
+    private javax.swing.JButton BElimina;
     private javax.swing.JButton BLimpia;
+    private javax.swing.JButton BModifica;
     private javax.swing.JButton BtGuardar;
     private javax.swing.JButton BtVolver;
     private javax.swing.JTextField Comentario;
@@ -1632,7 +1819,6 @@ public class Ptransaccion extends javax.swing.JFrame {
     private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem8;
-    private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;

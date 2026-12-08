@@ -1409,6 +1409,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         MMantenimiento1.add(MmUsuario1);
 
         jMenuItem3.setText("Catalogo de cuentas");
+        jMenuItem3.addActionListener(this::jMenuItem3ActionPerformed);
         MMantenimiento1.add(jMenuItem3);
 
         jMenuBar2.add(MMantenimiento1);
@@ -1416,6 +1417,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jMenu3.setText("Movimiento");
 
         MnTransacciones1.setText("Transacciones");
+        MnTransacciones1.addActionListener(this::MnTransacciones1ActionPerformed);
         jMenu3.add(MnTransacciones1);
 
         jMenuBar2.add(jMenu3);
@@ -1423,6 +1425,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jMenu6.setText("Procesos");
 
         jMenuItem8.setText("Cierre diario");
+        jMenuItem8.addActionListener(this::jMenuItem8ActionPerformed);
         jMenu6.add(jMenuItem8);
 
         jMenuItem9.setText("Cierre fiscal");
@@ -1468,7 +1471,8 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     }//GEN-LAST:event_MmUsuarioActionPerformed
 
     private void MmUsuario1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuario1ActionPerformed
-        // TODO add your handling code here:
+        //MantenimientoUsuario user = MantenimientoUsuario();
+        //user.setVisible(true);
     }//GEN-LAST:event_MmUsuario1ActionPerformed
 
     private void Nro_CtaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Nro_CtaActionPerformed
@@ -1620,6 +1624,21 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     private void Cta_PadreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Cta_PadreActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_Cta_PadreActionPerformed
+
+    private void jMenuItem8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem8ActionPerformed
+                CierreDiario cierre = new CierreDiario();
+        cierre.setVisible(true);
+    }//GEN-LAST:event_jMenuItem8ActionPerformed
+
+    private void MnTransacciones1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnTransacciones1ActionPerformed
+        Ptransaccion trans = new Ptransaccion();
+        trans.setVisible(true);
+    }//GEN-LAST:event_MnTransacciones1ActionPerformed
+
+    private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
+                CatalogoCuentas cierre = new CatalogoCuentas();
+        cierre.setVisible(true);
+    }//GEN-LAST:event_jMenuItem3ActionPerformed
 
     /**
      * @param args the command line arguments
