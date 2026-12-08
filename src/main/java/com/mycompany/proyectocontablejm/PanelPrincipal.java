@@ -412,6 +412,7 @@ Image imagen = escalarAltaCalidad(
     private void MmCierrediarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCierrediarioActionPerformed
         CierreDiario cierre = new CierreDiario();
         cierre.setVisible(true);
+        //HOLA
     }//GEN-LAST:event_MmCierrediarioActionPerformed
 
     /**
