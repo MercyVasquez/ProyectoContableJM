@@ -82,7 +82,7 @@ public class Ptransaccion extends javax.swing.JFrame {
         BtGuardar.setEnabled(false);
         BAgregar.setEnabled(false);
         BModifica.setEnabled(false);
-BElimina.setEnabled(false);
+        BElimina.setEnabled(false);
     }
     private boolean esCuentaDetalle(String numero) {
         File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
@@ -248,8 +248,14 @@ BElimina.setEnabled(false);
         Valor_Debito.setText("");
         Valor_Credito.setText("");
         Comentario.setText("");
+
         Valor_Debito.setEnabled(false);
         Valor_Credito.setEnabled(false);
+
+        filaSeleccionada = -1;
+        TablaTransacciones.clearSelection();
+        BModifica.setEnabled(false);
+        BElimina.setEnabled(false);
         N_Cuenta.requestFocus();
     }
     private boolean validarDocumento() {
@@ -1631,172 +1637,126 @@ BElimina.setEnabled(false);
     }//GEN-LAST:event_MnTransacciones1ActionPerformed
 
     private void BEliminaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BEliminaActionPerformed
-            if (!validarDocumento() || !BtGuardar.isEnabled()) {
-        return;
-    }
+        if (!validarDocumento() || !BtGuardar.isEnabled()) {
+            return;
+        }
+        DefaultTableModel modelo =(DefaultTableModel) TablaTransacciones.getModel();
 
-    DefaultTableModel modelo =
-            (DefaultTableModel) TablaTransacciones.getModel();
-
-    if (filaSeleccionada < 0 ||
-            filaSeleccionada >= modelo.getRowCount()) {
-
-        JOptionPane.showMessageDialog(this,
-                "Debe seleccionar un movimiento");
-        return;
-    }
-
-    int respuesta = JOptionPane.showConfirmDialog(this,
+        if (filaSeleccionada < 0 || filaSeleccionada >= modelo.getRowCount()) {
+            JOptionPane.showMessageDialog(this,"Debe seleccionar un movimiento");
+            return;
+        }
+    
+        int respuesta = JOptionPane.showConfirmDialog(this,
             "¿Desea eliminar el movimiento seleccionado?",
             "Confirmar eliminación",
             JOptionPane.YES_NO_OPTION);
 
-    if (respuesta == JOptionPane.YES_OPTION) {
-
-        modelo.removeRow(filaSeleccionada);
-
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-            modelo.setValueAt(i + 1, i, 1);
+    
+        if (respuesta == JOptionPane.YES_OPTION) {
+            modelo.removeRow(filaSeleccionada);
+            for (int i = 0; i < modelo.getRowCount(); i++) {
+                modelo.setValueAt(i + 1, i, 1);
+            }
+        
+            calcularMonto();
+            limpiarDetalle();
+            JOptionPane.showMessageDialog(this,"Movimiento eliminado correctamente");
+    
         }
-
-        calcularMonto();
-        limpiarDetalle();
-
-        JOptionPane.showMessageDialog(this,
-                "Movimiento eliminado correctamente");
-    }
     }//GEN-LAST:event_BEliminaActionPerformed
 
     private void BModificaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BModificaActionPerformed
-            if (!validarDocumento() || !BtGuardar.isEnabled()) {
-        return;
-    }
-
-    DefaultTableModel modelo =
-            (DefaultTableModel) TablaTransacciones.getModel();
-
-    if (filaSeleccionada < 0 ||
-            filaSeleccionada >= modelo.getRowCount()) {
-
-        JOptionPane.showMessageDialog(this,
-                "Debe seleccionar un movimiento");
-        return;
-    }
-
-    String Cuenta = N_Cuenta.getText().trim();
-    String Coment = Comentario.getText().trim();
-
-    if (!esCuentaDetalle(Cuenta)) {
-        JOptionPane.showMessageDialog(this,
-                "Debe digitar una cuenta contable válida");
-        return;
-    }
-
-    if (Coment.contains(" - ")) {
-        JOptionPane.showMessageDialog(this,
-                "El comentario contiene un separador no permitido");
-        return;
-    }
-
-    try {
-
-        BigDecimal Debito = BigDecimal.ZERO;
-        BigDecimal Credito = BigDecimal.ZERO;
-
-        if (!Valor_Debito.getText().trim().isEmpty()) {
-            Debito = new BigDecimal(
-                    Valor_Debito.getText().trim()).setScale(2);
-        }
-
-        if (!Valor_Credito.getText().trim().isEmpty()) {
-            Credito = new BigDecimal(
-                    Valor_Credito.getText().trim()).setScale(2);
-        }
-
-        if (Debito.signum() < 0 || Credito.signum() < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "No se permiten valores negativos");
+        if (!validarDocumento() || !BtGuardar.isEnabled()) {
             return;
         }
-
-        if (Debito.signum() == 0 && Credito.signum() == 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Debe introducir un débito o crédito");
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        if (filaSeleccionada < 0 || filaSeleccionada >= modelo.getRowCount()) {
+            JOptionPane.showMessageDialog(this,"Debe seleccionar un movimiento");
             return;
         }
-
-        if (Debito.signum() > 0 && Credito.signum() > 0) {
-            JOptionPane.showMessageDialog(this,
-                    "No puede introducir débito y crédito a la vez");
+        String Cuenta = N_Cuenta.getText().trim();
+        String Coment = Comentario.getText().trim();
+        if (!esCuentaDetalle(Cuenta)) {
+            JOptionPane.showMessageDialog(this,"Debe digitar una cuenta contable válida");
             return;
         }
+        if (Coment.contains(" - ")) {
+            JOptionPane.showMessageDialog(this,"El comentario contiene un separador no permitido");
+            return;
+        }
+        try {
+            BigDecimal Debito = BigDecimal.ZERO;
+            BigDecimal Credito = BigDecimal.ZERO;
+            
+            if (!Valor_Debito.getText().trim().isEmpty()) {
+                Debito = new BigDecimal(Valor_Debito.getText().trim()).setScale(2);
+            }
+            if (!Valor_Credito.getText().trim().isEmpty()) {
+                Credito = new BigDecimal(Valor_Credito.getText().trim()).setScale(2);
+            }
+            if (Debito.signum() < 0 || Credito.signum() < 0) {
+                JOptionPane.showMessageDialog(this, "No se permiten valores negativos");
+                return;
+            }
+            if (Debito.signum() == 0 && Credito.signum() == 0) {
+                JOptionPane.showMessageDialog(this,"Debe introducir un débito o crédito");
+                return;
+            }
+            if (Debito.signum() > 0 && Credito.signum() > 0) {
+                JOptionPane.showMessageDialog(this,"No puede introducir débito y crédito a la vez");
+                return;
+            }
 
-        modelo.setValueAt(Cuenta, filaSeleccionada, 2);
-        modelo.setValueAt(Debito, filaSeleccionada, 3);
-        modelo.setValueAt(Credito, filaSeleccionada, 4);
-        modelo.setValueAt(Coment, filaSeleccionada, 5);
+            modelo.setValueAt(Cuenta, filaSeleccionada, 2);
+            modelo.setValueAt(Debito, filaSeleccionada, 3);
+            modelo.setValueAt(Credito, filaSeleccionada, 4);
+            modelo.setValueAt(Coment, filaSeleccionada, 5);
 
-        calcularMonto();
-        limpiarDetalle();
+            calcularMonto();
+            limpiarDetalle();
 
-        JOptionPane.showMessageDialog(this,
-                "Movimiento modificado correctamente");
+            JOptionPane.showMessageDialog(this,"Movimiento modificado correctamente");
 
-    } catch (NumberFormatException | ArithmeticException e) {
-
-        JOptionPane.showMessageDialog(this,
-                "Debe introducir un monto válido con máximo dos decimales");
-    }
+        } catch (NumberFormatException | ArithmeticException e) {
+            JOptionPane.showMessageDialog(this,"Debe introducir un monto válido con máximo dos decimales");
+        }
     }//GEN-LAST:event_BModificaActionPerformed
 
     private void TablaTransaccionesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TablaTransaccionesMouseClicked
         if (!BtGuardar.isEnabled() || documentoActualizado) {
-    return;
-}
+            return;
+        }
 
-if (!Nro_Docu.getText().trim().equals(documentoVerificado)) {
-    return;
-}
+        if (!Nro_Docu.getText().trim().equals(documentoVerificado)) {
+            return;
+        }
+        filaSeleccionada = TablaTransacciones.getSelectedRow();
 
-filaSeleccionada = TablaTransacciones.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            return;
+        }
+        filaSeleccionada = TablaTransacciones.convertRowIndexToModel(
+                filaSeleccionada);
 
-if (filaSeleccionada == -1) {
-    return;
-}
-
-filaSeleccionada = TablaTransacciones.convertRowIndexToModel(
-        filaSeleccionada);
-
-DefaultTableModel modelo =
-        (DefaultTableModel) TablaTransacciones.getModel();
-
-N_Cuenta.setText(
+        DefaultTableModel modelo = (DefaultTableModel) TablaTransacciones.getModel();
+        N_Cuenta.setText(
         modelo.getValueAt(filaSeleccionada, 2).toString());
-
-Valor_Debito.setText("");
-Valor_Credito.setText("");
-
-BigDecimal debito = new BigDecimal(
-        modelo.getValueAt(filaSeleccionada, 3).toString());
-
-BigDecimal credito = new BigDecimal(
-        modelo.getValueAt(filaSeleccionada, 4).toString());
-
-if (debito.signum() > 0) {
-    Valor_Debito.setText(debito.toPlainString());
-}
-
-if (credito.signum() > 0) {
-    Valor_Credito.setText(credito.toPlainString());
-}
-
-Comentario.setText(
-        modelo.getValueAt(filaSeleccionada, 5).toString());
-
-buscarCuenta();
-
-BModifica.setEnabled(true);
-BElimina.setEnabled(true);
+        
+        Valor_Debito.setText("");
+        Valor_Credito.setText("");
+        
+        BigDecimal debito = new BigDecimal(modelo.getValueAt(filaSeleccionada, 3).toString());
+        BigDecimal credito = new BigDecimal(modelo.getValueAt(filaSeleccionada, 4).toString());if (debito.signum() > 0) {
+            Valor_Debito.setText(debito.toPlainString());
+        }
+        if (credito.signum() > 0) {
+            Valor_Credito.setText(credito.toPlainString());
+        }
+        Comentario.setText(modelo.getValueAt(filaSeleccionada, 5).toString());
+        buscarCuenta();
+        BModifica.setEnabled(true);
+        BElimina.setEnabled(true);
     }//GEN-LAST:event_TablaTransaccionesMouseClicked
 
     /**
