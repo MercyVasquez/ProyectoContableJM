@@ -1,1 +1,6 @@
-
+DOC-001 - 01/12/2025 - Documento interno - Reportar inversión inicial - 00:00:00 - 500000.00 -  - false
+FACT-1252 - 08/12/2025 - Factura - Compra Equipos Tecnológicos a crédito - 00:00:00 - 60000.00 -  - false
+DOC-02 - 10/12/2025 - Documento interno - Creación Fondo Caja Chica - 00:00:00 - 5000.00 -  - false
+FACT-0125 - 11/12/2025 - Factura - Reposición Fondo Caja Chica - 00:00:00 - 1500.00 -  - false
+Fact-1452 - 12/12/2025 - Factura - Abono Factura Proveedor - 00:00:00 - 30000.00 -  - false
+FACT-010 - 12/12/2025 - Factura - Ingresos Por Servicios Prestados - 00:00:00 - 100000.00 -  - false
