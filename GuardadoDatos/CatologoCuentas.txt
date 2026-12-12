@@ -1,9 +1,9 @@
-1 - Activos - General - 1 - 0 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-11 - Activos Circulantes - General - 2 - 1 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-1101 - Efectivo en Caja - General - 3 - 11 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-11011 - Caja Chica - Detalle - 4 - 1101 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-1102 - Efectivo en Bancos - General - 3 - 11 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-11021 - Banco Popular Dominicano - Detalle - 4 - 1102 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+1 - Activos - General - 1 - 0 - Activo - 2026-11-30 - 19:34:00 - 565000.00 - 5000.00 - 560000.00
+11 - Activos Circulantes - General - 2 - 1 - Activo - 2026-11-30 - 19:34:00 - 505000.00 - 5000.00 - 500000.00
+1101 - Efectivo en Caja - General - 3 - 11 - Activo - 2026-11-30 - 19:34:00 - 5000.00 - 0.00 - 5000.00
+11011 - Caja Chica - Detalle - 4 - 1101 - Activo - 2026-11-30 - 19:34:00 - 5000.00 - 0.00 - 5000.00
+1102 - Efectivo en Bancos - General - 3 - 11 - Activo - 2026-11-30 - 19:34:00 - 500000.00 - 5000.00 - 495000.00
+11021 - Banco Popular Dominicano - Detalle - 4 - 1102 - Activo - 2026-11-30 - 19:34:00 - 500000.00 - 5000.00 - 495000.00
 11022 - Banco BHD - Detalle - 4 - 1102 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 11023 - Banco Santa Cruz - Detalle - 4 - 1102 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 11025 - Cuenta de Nómina - Detalle - 4 - 1102 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
@@ -26,7 +26,7 @@
 1107 - Gastos Pagados P/Adelantados - General - 3 - 11 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 11071 - Seguros Pagados por Adelantado - Detalle - 4 - 1107 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 11072 - Alquileres Pagados por Adelantado - Detalle - 4 - 1107 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-12 - Activos Fijos - General - 2 - 1 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+12 - Activos Fijos - General - 2 - 1 - Activo - 2026-11-30 - 19:34:00 - 60000.00 - 0.00 - 60000.00
 120 - Propiedad - General - 3 - 12 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 1201 - Activos no Depreciables - General - 4 - 120 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 12011 - Terreno - Detalle - 4 - 1201 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
@@ -34,8 +34,8 @@
 1202 - Activos de la Categoría I - General - 3 - 12 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 12021 - Edificio - Detalle - 4 - 1202 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 12022 - Deprec. Acumulada – Activo Categoría I - Detalle - 4 - 1202 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-1203 - Activos de la Categoría II - General - 3 - 12 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-12031 - Mobiliario - Detalle - 4 - 1203 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+1203 - Activos de la Categoría II - General - 3 - 12 - Activo - 2026-11-30 - 19:34:00 - 60000.00 - 0.00 - 60000.00
+12031 - Mobiliario - Detalle - 4 - 1203 - Activo - 2026-11-30 - 19:34:00 - 60000.00 - 0.00 - 60000.00
 12033 - Equipos de Oficina - Detalle - 4 - 1203 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 12035 - Equipos de Cómputos y Comunicaciones - Detalle - 4 - 1203 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 12037 - Equipos de Transportes Livianos - Detalle - 4 - 1203 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
@@ -59,10 +59,10 @@
 1406 - Amortización Estudio y Eval. de Proyecto - Detalle - 3 - 14 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 1407 - Licencia de Softwere - Detalle - 3 - 14 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 1408 - Depósitos y Fianzas - Detalle - 3 - 14 - Activo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-2 - Pasivos - General - 1 - 0 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-21 - Pasivos a Corto Plazo - General - 2 - 2 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+2 - Pasivos - General - 1 - 0 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 60000.00 - 60000.00
+21 - Pasivos a Corto Plazo - General - 2 - 2 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 60000.00 - 60000.00
 2101 - Cuentas por Pagar Interfaz - Detalle - 3 - 21 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-2102 - Cuentas por Pagar Proveedores - Detalle - 3 - 21 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+2102 - Cuentas por Pagar Proveedores - Detalle - 3 - 21 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 60000.00 - 60000.00
 2103 - Provisiones por Pagar - General - 3 - 21 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 210301 - Provisión para Salario de Navidad - Detalle - 4 - 2103 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 210302 - Provisión para Vacaciones - Detalle - 4 - 2103 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
@@ -90,9 +90,9 @@
 210602 - Otras Cuentas por Pagar - Detalle - 4 - 2106 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 22 - Pasivos a Largo Plazo - General - 2 - 2 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 2201 - Documentos por Pagar - Detalle - 3 - 22 - Pasivo - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-3 - jungkook - General - 1 - 0 - Ingresos - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-31 - Capital Invertido - General - 2 - 3 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
-3101 - Capital Social - Detalle - 3 - 31 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
+3 - jungkook - General - 1 - 0 - Ingresos - 2026-11-30 - 19:34:00 - 0.00 - 500000.00 - 500000.00
+31 - Capital Invertido - General - 2 - 3 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 500000.00 - 500000.00
+3101 - Capital Social - Detalle - 3 - 31 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 500000.00 - 500000.00
 3102 - Dividendos - Detalle - 3 - 31 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 32 - Utilidades del Periodo - General - 2 - 3 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
 3201 - Utilidades Retenidas - Detalle - 3 - 32 - Capital - 2026-11-30 - 19:34:00 - 0.00 - 0.00 - 0.00
