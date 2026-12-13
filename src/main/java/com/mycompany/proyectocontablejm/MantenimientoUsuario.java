@@ -54,79 +54,188 @@ public class MantenimientoUsuario extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
-    private void crearMenu() {
-        barraSuperior = new JPanel(new BorderLayout());
-        barraSuperior.setBackground(AZUL);
-        barraSuperior.setPreferredSize(new Dimension(1, 75));
-        barraSuperior.setBorder(
-                BorderFactory.createMatteBorder(0, 0, 5, 0, AMARILLO)
+   private void crearMenu() {
+    barraSuperior = new JPanel(new BorderLayout());
+    barraSuperior.setBackground(AZUL);
+    barraSuperior.setPreferredSize(new Dimension(1, 75));
+    barraSuperior.setBorder(
+            BorderFactory.createMatteBorder(0, 0, 5, 0, AMARILLO)
+    );
+
+    JMenuBar barra = new JMenuBar();
+    barra.setBackground(AZUL);
+    barra.setOpaque(true);
+    barra.setBorder(BorderFactory.createEmptyBorder());
+
+    JMenu mantenimiento = crearMenu(
+            "Mantenimiento", "Mantenimiento.png"
+    );
+    JMenu movimiento = crearMenu(
+            "Movimiento", "Movimiento.png"
+    );
+    JMenu procesos = crearMenu(
+            "Procesos", "Procesos.png"
+    );
+    JMenu consultas = crearMenu(
+            "Consultas", "Consultas_1.png"
+    );
+
+    JMenuItem inicio = crearOpcion("Panel principal");
+    inicio.addActionListener(evt -> {
+        PanelPrincipal ventana = new PanelPrincipal(nivel);
+        ventana.setLocationRelativeTo(this);
+        ventana.setVisible(true);
+        dispose();
+    });
+
+    JMenuItem catalogoMantenimiento = crearOpcion("Catálogo de cuentas");
+    catalogoMantenimiento.addActionListener(evt -> {
+        CatalogoCuentas ventana = new CatalogoCuentas();
+        ventana.setLocationRelativeTo(this);
+        ventana.setVisible(true);
+    });
+
+    JMenuItem transacciones = crearOpcion("Transacciones");
+
+    JMenuItem diario = crearOpcion("Cierre diario");
+    JMenuItem fiscal = crearOpcion("Cierre fiscal");
+
+    // Opciones de CONSULTAS
+    JMenuItem catalogoConsultas = crearOpcion("Catálogo de cuentas");
+    catalogoConsultas.addActionListener(evt -> {
+        CatalogoCuentas ventana = new CatalogoCuentas();
+        ventana.setLocationRelativeTo(this);
+        ventana.setVisible(true);
+    });
+
+    JMenuItem porFecha = crearOpcion("Transacciones por fecha");
+    porFecha.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "La consulta por fecha estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
+    });
 
-        JMenuBar barra = new JMenuBar();
-        barra.setBackground(AZUL);
-        barra.setOpaque(true);
-        barra.setBorder(BorderFactory.createEmptyBorder());
-
-        JMenu mantenimiento = crearMenu(
-                "Mantenimiento", "Mantenimiento.png"
+    JMenuItem porRango = crearOpcion(
+            "Transacciones por rango de fechas"
+    );
+    porRango.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "La consulta por rango de fechas estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        JMenu movimiento = crearMenu(
-                "Movimiento", "Movimiento.png"
+    });
+
+    JMenuItem porDocumento = crearOpcion(
+            "Transacciones por documento"
+    );
+    porDocumento.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "La consulta por documento estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        JMenu procesos = crearMenu(
-                "Procesos", "Procesos.png"
+    });
+
+    JMenuItem porTipo = crearOpcion(
+            "Transacciones por tipo de documento"
+    );
+    porTipo.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "La consulta por tipo de documento estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        JMenu consultas = crearMenu(
-                "Consultas", "Consultas_1.png"
+    });
+
+    JMenuItem balanzaGeneral = crearOpcion(
+            "Balanza general (Activos, Pasivos y Capital)"
+    );
+    balanzaGeneral.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "La balanza general estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
+    });
 
-        JMenuItem inicio = crearOpcion("Panel principal");
-        inicio.addActionListener(evt -> {
-            PanelPrincipal ventana = new PanelPrincipal(nivel);
-            ventana.setLocationRelativeTo(this);
-            ventana.setVisible(true);
-            dispose();
-        });
-
-        JMenuItem catalogo = crearOpcion("Catálogo de cuentas");
-        catalogo.addActionListener(evt -> {
-            CatalogoCuentas ventana = new CatalogoCuentas();
-            ventana.setLocationRelativeTo(this);
-            ventana.setVisible(true);
-        });
-
-        JMenuItem transacciones = crearOpcion("Transacciones");
-        JMenuItem diario = crearOpcion("Cierre diario");
-        JMenuItem fiscal = crearOpcion("Cierre fiscal");
-        JMenuItem catalogoTransacciones = crearOpcion(
-                "Catálogo y transacciones"
+    JMenuItem balanzaComprobacion = crearOpcion(
+            "Balanza de comprobación"
+    );
+    balanzaComprobacion.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "La balanza de comprobación estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
-        JMenuItem balanzas = crearOpcion(
-                "Balanzas y estados financieros"
+    });
+
+    JMenuItem gastos = crearOpcion(
+            "Resumen de gastos generales"
+    );
+    gastos.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "El resumen de gastos estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
         );
+    });
 
-        mantenimiento.add(inicio);
-        mantenimiento.add(catalogo);
+    JMenuItem ganancias = crearOpcion(
+            "Estado de ganancias y pérdidas"
+    );
+    ganancias.addActionListener(evt -> {
+        JOptionPane.showMessageDialog(
+                this,
+                "El estado de ganancias y pérdidas estará disponible próximamente.",
+                "JM Contable",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    });
 
-        movimiento.add(transacciones);
+    mantenimiento.add(inicio);
+    mantenimiento.add(catalogoMantenimiento);
 
-        procesos.add(diario);
-        procesos.add(fiscal);
+    movimiento.add(transacciones);
 
-        consultas.add(catalogoTransacciones);
-        consultas.add(balanzas);
+    procesos.add(diario);
+    procesos.add(fiscal);
 
-        barra.add(mantenimiento);
-        barra.add(movimiento);
-        barra.add(procesos);
-        barra.add(consultas);
+    consultas.add(catalogoConsultas);
+    consultas.addSeparator();
+    consultas.add(porFecha);
+    consultas.add(porRango);
+    consultas.add(porDocumento);
+    consultas.add(porTipo);
+    consultas.addSeparator();
+    consultas.add(balanzaGeneral);
+    consultas.add(balanzaComprobacion);
+    consultas.add(gastos);
+    consultas.add(ganancias);
 
-        barraSuperior.add(barra, BorderLayout.WEST);
+    barra.add(mantenimiento);
+    barra.add(movimiento);
+    barra.add(procesos);
+    barra.add(consultas);
 
-        // Quita el JMenuBar anterior de NetBeans.
-        setJMenuBar(null);
-    }
+    JPanel rellenoAzul = new JPanel();
+    rellenoAzul.setBackground(AZUL);
+    rellenoAzul.setOpaque(true);
 
+    barraSuperior.add(barra, BorderLayout.WEST);
+    barraSuperior.add(rellenoAzul, BorderLayout.CENTER);
+
+    setJMenuBar(null);
+}
     private JMenu crearMenu(String texto, String icono) {
         JMenu menu = new JMenu(texto);
 

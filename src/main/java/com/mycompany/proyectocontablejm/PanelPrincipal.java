@@ -62,7 +62,7 @@ public class PanelPrincipal extends javax.swing.JFrame {
     );
 
     javax.swing.JMenu[] menus = {
-        MMantenimiento, jMenu2, jMenu4, jMenu5
+        MMantenimiento, jMenu2, jMenu4, jMenu7
     };
 
     String[] nombres = {
@@ -312,9 +312,16 @@ Image imagen = escalarAltaCalidad(
         MnTransacciones = new javax.swing.JMenuItem();
         jMenu4 = new javax.swing.JMenu();
         MmCierrediario = new javax.swing.JMenuItem();
-        jMenu5 = new javax.swing.JMenu();
-        jMenuItem6 = new javax.swing.JMenuItem();
-        jMenuItem7 = new javax.swing.JMenuItem();
+        jMenu7 = new javax.swing.JMenu();
+        jMenuItem10 = new javax.swing.JMenuItem();
+        jMenuItem11 = new javax.swing.JMenuItem();
+        jMenu1 = new javax.swing.JMenu();
+        jMenu8 = new javax.swing.JMenu();
+        jMenu9 = new javax.swing.JMenu();
+        jMenu10 = new javax.swing.JMenu();
+        jMenu11 = new javax.swing.JMenu();
+        jMenu12 = new javax.swing.JMenu();
+        jMenu13 = new javax.swing.JMenu();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -368,15 +375,37 @@ Image imagen = escalarAltaCalidad(
 
         jMenuBar1.add(jMenu4);
 
-        jMenu5.setText("Consultas");
+        jMenu7.setText("Consultas");
 
-        jMenuItem6.setText("Catalogo y transacciones");
-        jMenu5.add(jMenuItem6);
+        jMenuItem10.setText("Catalogo de cuentas");
+        jMenu7.add(jMenuItem10);
 
-        jMenuItem7.setText("Balanzas y estados financieros");
-        jMenu5.add(jMenuItem7);
+        jMenuItem11.setText("Transacciones por fecha");
+        jMenuItem11.addActionListener(this::jMenuItem11ActionPerformed);
+        jMenu7.add(jMenuItem11);
 
-        jMenuBar1.add(jMenu5);
+        jMenu1.setText("Transacciones por rango de fechas");
+        jMenu7.add(jMenu1);
+
+        jMenu8.setText("Transacciones por documentos");
+        jMenu7.add(jMenu8);
+
+        jMenu9.setText("Transacciones por tipo de documentos");
+        jMenu7.add(jMenu9);
+
+        jMenu10.setText("Balanza general (Activos, Pasivos y Capital)");
+        jMenu7.add(jMenu10);
+
+        jMenu11.setText("Balanza por comprobacion");
+        jMenu7.add(jMenu11);
+
+        jMenu12.setText("Resumen de gastos generales");
+        jMenu7.add(jMenu12);
+
+        jMenu13.setText("Estado de ganacias y perdidad");
+        jMenu7.add(jMenu13);
+
+        jMenuBar1.add(jMenu7);
 
         setJMenuBar(jMenuBar1);
 
@@ -394,25 +423,29 @@ Image imagen = escalarAltaCalidad(
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void MmUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuarioActionPerformed
-        MantenimientoUsuario user = new MantenimientoUsuario(nivel);
-        user.setVisible(true);
-    }//GEN-LAST:event_MmUsuarioActionPerformed
-
-    private void MmCatalogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCatalogoActionPerformed
-        CatalogoCuentas panel = new CatalogoCuentas();
-        panel.setVisible(true);
-    }//GEN-LAST:event_MmCatalogoActionPerformed
+    private void MmCierrediarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCierrediarioActionPerformed
+        CierreDiario cierre = new CierreDiario();
+        cierre.setVisible(true);
+    }//GEN-LAST:event_MmCierrediarioActionPerformed
 
     private void MnTransaccionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnTransaccionesActionPerformed
         Ptransaccion transaccion = new Ptransaccion();
         transaccion.setVisible(true);
     }//GEN-LAST:event_MnTransaccionesActionPerformed
 
-    private void MmCierrediarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCierrediarioActionPerformed
-        CierreDiario cierre = new CierreDiario();
-        cierre.setVisible(true);
-    }//GEN-LAST:event_MmCierrediarioActionPerformed
+    private void MmCatalogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmCatalogoActionPerformed
+        CatalogoCuentas panel = new CatalogoCuentas();
+        panel.setVisible(true);
+    }//GEN-LAST:event_MmCatalogoActionPerformed
+
+    private void MmUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuarioActionPerformed
+        MantenimientoUsuario user = new MantenimientoUsuario(nivel);
+        user.setVisible(true);
+    }//GEN-LAST:event_MmUsuarioActionPerformed
+
+    private void jMenuItem11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem11ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem11ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -446,12 +479,19 @@ Image imagen = escalarAltaCalidad(
     private javax.swing.JMenuItem MmUsuario;
     private javax.swing.JMenuItem MnTransacciones;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JMenu jMenu1;
+    private javax.swing.JMenu jMenu10;
+    private javax.swing.JMenu jMenu11;
+    private javax.swing.JMenu jMenu12;
+    private javax.swing.JMenu jMenu13;
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenu jMenu4;
-    private javax.swing.JMenu jMenu5;
+    private javax.swing.JMenu jMenu7;
+    private javax.swing.JMenu jMenu8;
+    private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
-    private javax.swing.JMenuItem jMenuItem6;
-    private javax.swing.JMenuItem jMenuItem7;
+    private javax.swing.JMenuItem jMenuItem10;
+    private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }

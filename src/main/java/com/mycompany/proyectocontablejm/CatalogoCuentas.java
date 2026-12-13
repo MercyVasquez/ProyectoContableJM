@@ -912,6 +912,13 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
+        jMenu1 = new javax.swing.JMenu();
+        jMenu8 = new javax.swing.JMenu();
+        jMenu9 = new javax.swing.JMenu();
+        jMenu10 = new javax.swing.JMenu();
+        jMenu11 = new javax.swing.JMenu();
+        jMenu12 = new javax.swing.JMenu();
+        jMenu13 = new javax.swing.JMenu();
 
         MMantenimiento.setText("Mantenimiento");
 
@@ -1432,11 +1439,33 @@ public class CatalogoCuentas extends javax.swing.JFrame {
 
         jMenu7.setText("Consultas");
 
-        jMenuItem10.setText("Catalogo y transacciones");
+        jMenuItem10.setText("Catalogo de cuentas");
         jMenu7.add(jMenuItem10);
 
-        jMenuItem11.setText("Balanzas y estados financieros");
+        jMenuItem11.setText("Transacciones por fecha");
+        jMenuItem11.addActionListener(this::jMenuItem11ActionPerformed);
         jMenu7.add(jMenuItem11);
+
+        jMenu1.setText("Transacciones por rango de fechas");
+        jMenu7.add(jMenu1);
+
+        jMenu8.setText("Transacciones por documentos");
+        jMenu7.add(jMenu8);
+
+        jMenu9.setText("Transacciones por tipo de documentos");
+        jMenu7.add(jMenu9);
+
+        jMenu10.setText("Balanza general (Activos, Pasivos y Capital)");
+        jMenu7.add(jMenu10);
+
+        jMenu11.setText("Balanza por comprobacion");
+        jMenu7.add(jMenu11);
+
+        jMenu12.setText("Resumen de gastos generales");
+        jMenu7.add(jMenu12);
+
+        jMenu13.setText("Estado de ganacias y perdidad");
+        jMenu7.add(jMenu13);
 
         jMenuBar2.add(jMenu7);
 
@@ -1457,7 +1486,7 @@ public class CatalogoCuentas extends javax.swing.JFrame {
                 .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(7, Short.MAX_VALUE))
+                .addContainerGap(13, Short.MAX_VALUE))
         );
 
         pack();
@@ -1621,6 +1650,10 @@ public class CatalogoCuentas extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_Cta_PadreActionPerformed
 
+    private void jMenuItem11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem11ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem11ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -1761,12 +1794,19 @@ public class CatalogoCuentas extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JMenu jMenu1;
+    private javax.swing.JMenu jMenu10;
+    private javax.swing.JMenu jMenu11;
+    private javax.swing.JMenu jMenu12;
+    private javax.swing.JMenu jMenu13;
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenu jMenu3;
     private javax.swing.JMenu jMenu4;
     private javax.swing.JMenu jMenu5;
     private javax.swing.JMenu jMenu6;
     private javax.swing.JMenu jMenu7;
+    private javax.swing.JMenu jMenu8;
+    private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JMenuBar jMenuBar2;
     private javax.swing.JMenuItem jMenuItem10;
