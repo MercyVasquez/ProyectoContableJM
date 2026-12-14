@@ -1,6 +1,6 @@
 package com.mycompany.proyectocontablejm;
 
-import com.mycompany.proyectocontablejm.PanelInfo;
+import com.mycompany.proyectocontablejm.PanelPrincipal;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;

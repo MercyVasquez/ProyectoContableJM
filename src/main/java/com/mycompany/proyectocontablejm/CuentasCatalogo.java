@@ -4,6 +4,9 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.print.PrinterException;
+import java.io.File;
+import java.io.IOException;
+import java.util.Scanner;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -31,9 +34,44 @@ public class CuentasCatalogo extends JFrame {
         setSize(1280, 830);
         setMinimumSize(new Dimension(1100, 740));
         setLocationRelativeTo(null);
-
         crearInterfaz();
+        cargarTabla();
     }
+
+    private void cargarTabla() {
+        File archivo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        DefaultTableModel modelo =(DefaultTableModel) tabla.getModel();
+        try (Scanner lector = new Scanner(archivo, "UTF-8")) {
+            modelo.setRowCount(0);
+            while (lector.hasNextLine()) {
+                String linea = lector.nextLine();
+                if (linea.trim().isEmpty()) {
+                    continue;
+                }
+                String[] datos = linea.split(" - ", -1);
+                if (datos.length < 11) {
+                    continue;
+                }
+                modelo.addRow(new Object[]{
+                    datos[0], //numero
+                    datos[1], //descripcion
+                    datos[2], //tipo
+                    datos[3], //nivel
+                    datos[4], //padre
+                    datos[5], //grupo
+                    datos[8], //debito
+                    datos[9], //credito
+                    datos[10], //balance
+                    datos[6], //fecha
+                    datos[7] //hora
+                });
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"No se pudo leer el archivo: " + e.getMessage());
+        }
+    }
+
+
 
     private void crearInterfaz() {
         JPanel raiz = new JPanel(new BorderLayout());
@@ -84,7 +122,6 @@ public class CuentasCatalogo extends JFrame {
     JMenuItem catalogo = crearOpcion("Catálogo de cuentas");
     JMenuItem transacciones = crearOpcion("Transacciones");
     JMenuItem diario = crearOpcion("Cierre diario");
-    JMenuItem fiscal = crearOpcion("Cierre fiscal");
 
     JMenuItem consultaCatalogo = crearOpcion(
             "Catálogo de cuentas"
@@ -128,9 +165,6 @@ public class CuentasCatalogo extends JFrame {
             "Cierre diario"
     ));
 
-    fiscal.addActionListener(evt -> mensaje(
-            "Cierre fiscal"
-    ));
 
     consultaCatalogo.addActionListener(evt -> dispose());
 
@@ -172,7 +206,6 @@ public class CuentasCatalogo extends JFrame {
     movimiento.add(transacciones);
 
     procesos.add(diario);
-    procesos.add(fiscal);
 
     consultas.add(consultaCatalogo);
     consultas.addSeparator();
@@ -466,24 +499,6 @@ public class CuentasCatalogo extends JFrame {
             return false;
         }
     };
-
-    modelo.addRow(new Object[]{
-        "1", "Activos", "General", "1", "0",
-        "Activo", "565000.00", "5000.00",
-        "560000.00", "2026-11-30", "19:34:00"
-    });
-
-    modelo.addRow(new Object[]{
-        "11", "Activos circulantes", "General", "2", "1",
-        "Activo", "505000.00", "5000.00",
-        "500000.00", "2026-11-30", "19:34:00"
-    });
-
-    modelo.addRow(new Object[]{
-        "1101", "Efectivo en caja", "General", "3", "11",
-        "Activo", "5000.00", "0.00",
-        "5000.00", "2026-11-30", "19:34:00"
-    });
 
     tabla = new JTable(modelo);
     tabla.setFont(new Font(
@@ -905,7 +920,7 @@ public class CuentasCatalogo extends JFrame {
         jLabel1 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        Tabla_catalogo = new javax.swing.JTable();
         jLabel2 = new javax.swing.JLabel();
         jMenuBar2 = new javax.swing.JMenuBar();
         MMantenimiento1 = new javax.swing.JMenu();
@@ -915,7 +930,6 @@ public class CuentasCatalogo extends JFrame {
         MnTransacciones1 = new javax.swing.JMenuItem();
         jMenu6 = new javax.swing.JMenu();
         jMenuItem8 = new javax.swing.JMenuItem();
-        jMenuItem9 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
@@ -939,7 +953,7 @@ public class CuentasCatalogo extends JFrame {
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        Tabla_catalogo.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null, null, null},
@@ -947,10 +961,10 @@ public class CuentasCatalogo extends JFrame {
                 {null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "Número", "Descripción", "Tipo", "Nivel", "Padre", "Grupo", "Débito", "Crédito", "Balance"
+                "No. Cuenta", "Descripción", "Tipo", "Nivel", "Padre", "Grupo", "Débito", "Crédito", "Balance"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(Tabla_catalogo);
 
         jLabel2.setText("Cuentas registradas");
 
@@ -1003,9 +1017,6 @@ public class CuentasCatalogo extends JFrame {
 
         jMenuItem8.setText("Cierre diario");
         jMenu6.add(jMenuItem8);
-
-        jMenuItem9.setText("Cierre fiscal");
-        jMenu6.add(jMenuItem9);
 
         jMenuBar2.add(jMenu6);
 
@@ -1125,6 +1136,7 @@ public class CuentasCatalogo extends JFrame {
     private javax.swing.JMenu MMantenimiento1;
     private javax.swing.JMenuItem MmUsuario1;
     private javax.swing.JMenuItem MnTransacciones1;
+    private javax.swing.JTable Tabla_catalogo;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
@@ -1144,9 +1156,7 @@ public class CuentasCatalogo extends JFrame {
     private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem8;
-    private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
  }

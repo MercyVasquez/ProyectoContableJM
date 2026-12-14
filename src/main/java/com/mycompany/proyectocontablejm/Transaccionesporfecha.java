@@ -5,11 +5,17 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.print.PrinterException;
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Scanner;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 public class Transaccionesporfecha extends JFrame {
 
@@ -19,7 +25,7 @@ public class Transaccionesporfecha extends JFrame {
     private final Color ROJO = new Color(239, 83, 92);
     private final Color FONDO = new Color(243, 249, 255);
     private final Color BORDE = new Color(185, 212, 238);
-
+    private TableRowSorter<DefaultTableModel> filtroTabla;
     private JTable tabla;
     private JDateChooser fechaInicial;
     private JDateChooser fechaFinal;
@@ -32,7 +38,75 @@ public class Transaccionesporfecha extends JFrame {
         setLocationRelativeTo(null);
 
         crearInterfaz();
+        DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
+        filtroTabla = new TableRowSorter<>(modelo);
+        tabla.setRowSorter(filtroTabla);
+        cargarTransacciones();
     }
+    private void cargarTransacciones() {
+      File archivoCabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+      File archivoDetalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
+      
+      DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
+      modelo.setRowCount(0);
+      try (Scanner lectorCabecera = new Scanner(archivoCabecera, "UTF-8")) {
+          
+          while (lectorCabecera.hasNextLine()) {
+              String lineaCabecera = lectorCabecera.nextLine();
+              if (lineaCabecera.trim().isEmpty()) {
+                  continue;
+              }
+              String[] cabecera = lineaCabecera.split(" - ", -1);
+              if (cabecera.length < 6) {
+                  continue;
+              }
+              String numeroDocumento = cabecera[0];
+              double totalDebito = 0;
+              double totalCredito = 0;
+              
+              try (Scanner lectorDetalle = new Scanner(archivoDetalle, "UTF-8")) {
+                  while (lectorDetalle.hasNextLine()) {
+                      String lineaDetalle = lectorDetalle.nextLine();
+                      if (lineaDetalle.trim().isEmpty()) {
+                          continue;
+                      }
+                      String[] detalle = lineaDetalle.split(" - ", -1);
+                      if (detalle.length < 5) {
+                          continue;
+                      }
+                      if (detalle[0].equals(numeroDocumento)) {
+                          totalDebito += convertirNumero(detalle[3]);
+                          totalCredito += convertirNumero(detalle[4]);
+                      }
+                  }
+              }
+              modelo.addRow(new Object[]{
+                  cabecera[0],
+                  cabecera[1],
+                  cabecera[2],
+                  cabecera[3],
+                  String.format("%.2f", totalDebito),
+                  String.format("%.2f", totalCredito),
+                  cabecera[5]
+              });
+          }
+      } catch (IOException error) {
+          JOptionPane.showMessageDialog(
+                this,
+                "No se pudieron cargar las transacciones: "
+                + error.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+          );
+      }
+    }
+    private double convertirNumero(String texto) {
+          try {
+              return Double.parseDouble(texto.trim());
+          } catch (NumberFormatException error) {
+              return 0;
+          }
+      }
 
     private void crearInterfaz() {
         JPanel raiz = new JPanel(new BorderLayout());
@@ -84,7 +158,6 @@ public class Transaccionesporfecha extends JFrame {
         JMenuItem catalogo = crearOpcion("Catálogo de cuentas");
         JMenuItem transacciones = crearOpcion("Transacciones");
         JMenuItem diario = crearOpcion("Cierre diario");
-        JMenuItem fiscal = crearOpcion("Cierre fiscal");
 
         JMenuItem consultaCatalogo = crearOpcion(
                 "Catálogo de cuentas"
@@ -138,10 +211,6 @@ public class Transaccionesporfecha extends JFrame {
                 "Cierre diario"
         ));
 
-        fiscal.addActionListener(evt -> mensaje(
-                "Cierre fiscal"
-        ));
-
         consultaCatalogo.addActionListener(evt -> mensaje(
                 "Catálogo de cuentas"
         ));
@@ -189,7 +258,6 @@ public class Transaccionesporfecha extends JFrame {
         movimiento.add(transacciones);
 
         procesos.add(diario);
-        procesos.add(fiscal);
 
         consultas.add(consultaCatalogo);
         consultas.addSeparator();
@@ -497,7 +565,7 @@ public class Transaccionesporfecha extends JFrame {
 
         buscar.setPreferredSize(new Dimension(150, 45));
 
-        buscar.addActionListener(evt -> buscarTransacciones());
+        buscar.addActionListener(evt -> BnBuscarActionPerformed(evt));
 
         filtro.add(textoInicial);
         filtro.add(fechaInicial);
@@ -601,24 +669,6 @@ public class Transaccionesporfecha extends JFrame {
                 return false;
             }
         };
-
-        modelo.addRow(new Object[]{
-            "001", "01/12/2026", "Ingreso",
-            "Cobro a cliente por servicios",
-            "10,000.00", "0.00", "10,000.00"
-        });
-
-        modelo.addRow(new Object[]{
-            "002", "05/12/2026", "Egreso",
-            "Pago de servicios generales",
-            "0.00", "2,500.00", "2,500.00"
-        });
-
-        modelo.addRow(new Object[]{
-            "003", "10/12/2026", "Ingreso",
-            "Venta de mercancía",
-            "8,000.00", "0.00", "8,000.00"
-        });
 
         tabla = new JTable(modelo);
 
@@ -747,29 +797,6 @@ public class Transaccionesporfecha extends JFrame {
 
         return botones;
     }
-
-    private void buscarTransacciones() {
-        if (fechaInicial.getDate() == null
-                || fechaFinal.getDate() == null) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Selecciona la fecha inicial y la fecha final.",
-                    "Fechas requeridas",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
-            return;
-        }
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Consulta actualizada correctamente.",
-                "JM Contable",
-                JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-
     private void exportarPDF() {
         try {
             boolean imprimio = tabla.print(
@@ -1046,7 +1073,7 @@ public class Transaccionesporfecha extends JFrame {
         jLabel4 = new javax.swing.JLabel();
         jDateChooser1 = new com.toedter.calendar.JDateChooser();
         jDateChooser2 = new com.toedter.calendar.JDateChooser();
-        jButton3 = new javax.swing.JButton();
+        BnBuscar = new javax.swing.JButton();
         jMenuBar2 = new javax.swing.JMenuBar();
         MMantenimiento1 = new javax.swing.JMenu();
         MmUsuario1 = new javax.swing.JMenuItem();
@@ -1055,7 +1082,6 @@ public class Transaccionesporfecha extends JFrame {
         MnTransacciones1 = new javax.swing.JMenuItem();
         jMenu6 = new javax.swing.JMenu();
         jMenuItem8 = new javax.swing.JMenuItem();
-        jMenuItem9 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
@@ -1122,8 +1148,8 @@ public class Transaccionesporfecha extends JFrame {
 
         jLabel4.setText("Fecha final");
 
-        jButton3.setText("Buscar");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
+        BnBuscar.setText("Buscar");
+        BnBuscar.addActionListener(this::BnBuscarActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -1139,7 +1165,7 @@ public class Transaccionesporfecha extends JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jDateChooser2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(103, 103, 103)
-                .addComponent(jButton3)
+                .addComponent(BnBuscar)
                 .addContainerGap(121, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -1147,7 +1173,7 @@ public class Transaccionesporfecha extends JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addContainerGap(43, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jButton3)
+                    .addComponent(BnBuscar)
                     .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                         .addComponent(jDateChooser2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(jDateChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -1182,9 +1208,6 @@ public class Transaccionesporfecha extends JFrame {
 
         jMenuItem8.setText("Cierre diario");
         jMenu6.add(jMenuItem8);
-
-        jMenuItem9.setText("Cierre fiscal");
-        jMenu6.add(jMenuItem9);
 
         jMenuBar2.add(jMenu6);
 
@@ -1279,9 +1302,40 @@ public class Transaccionesporfecha extends JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton3ActionPerformed
+    private void BnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnBuscarActionPerformed
+        Date inicio = fechaInicial.getDate();
+        Date fin = fechaFinal.getDate();
+        
+        if (inicio == null && fin == null) {
+            filtroTabla.setRowFilter(null);
+            return;
+        }
+        if (inicio == null || fin == null) {
+            JOptionPane.showMessageDialog(this,"Selecciona la fecha inicial y la fecha final.","Fechas requeridas",JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        if (fin.before(inicio)) {
+            JOptionPane.showMessageDialog(this,"La fecha final no puede ser menor que la fecha inicial.","Rango inválido",JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        
+        filtroTabla.setRowFilter(new RowFilter<DefaultTableModel, Integer>() {
+            @Override
+            public boolean include(Entry<? extends DefaultTableModel,? extends Integer> entrada) {
+                try {
+                    Date fechaTabla = formato.parse(entrada.getStringValue(1));
+
+                    return !fechaTabla.before(inicio)&& !fechaTabla.after(fin);
+
+                } catch (Exception error) {
+                    return false;
+                }
+            }
+        });
+    }//GEN-LAST:event_BnBuscarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -1293,12 +1347,12 @@ public class Transaccionesporfecha extends JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BnBuscar;
     private javax.swing.JMenu MMantenimiento1;
     private javax.swing.JMenuItem MmUsuario1;
     private javax.swing.JMenuItem MnTransacciones1;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
     private com.toedter.calendar.JDateChooser jDateChooser1;
     private com.toedter.calendar.JDateChooser jDateChooser2;
     private javax.swing.JLabel jLabel1;
@@ -1320,7 +1374,6 @@ public class Transaccionesporfecha extends JFrame {
     private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem8;
-    private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;

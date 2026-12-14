@@ -5,7 +5,13 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.print.PrinterException;
+import java.io.File;
+import java.io.IOException;
 import java.text.MessageFormat;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Scanner;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -20,10 +26,7 @@ public class ResumenGastosGenerales extends JFrame {
     private final Color AMARILLO = new Color(255, 211, 55);
     private final Color FONDO = new Color(243, 249, 255);
     private final Color ROJO = new Color(239, 83, 92);
-    private final Color BORDE = new Color(193, 213, 235);
-
-    private JTable tablaPrincipal;
-
+    private final Color BORDE = new Color(205, 220, 235);
     public ResumenGastosGenerales() {
         setTitle("JM Contable | Resumen de gastos generales");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -37,6 +40,164 @@ public class ResumenGastosGenerales extends JFrame {
         principal.add(crearCuerpo(), BorderLayout.CENTER);
 
         setContentPane(principal);
+        
+        cargarReportes();
+    }
+    private double convertirNumero(String texto) {
+        try {
+            return Double.parseDouble(texto.trim());
+        } catch (NumberFormatException error) {
+            return 0;
+        }
+    }
+    private void cargarReportes() {
+        File archivoCatalogo = new File("./GuardadoDatos/CatologoCuentas.txt");
+        File archivoCabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+        File archivoDetalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
+        
+        DefaultTableModel modeloPrincipal =(DefaultTableModel) tablaPrincipal.getModel();
+        DefaultTableModel modeloGastos =(DefaultTableModel) tablaGastos.getModel();
+        DefaultTableModel modeloGenerales =(DefaultTableModel) tablaGastosGenerales.getModel();
+        DefaultTableModel modeloComprobacion =(DefaultTableModel) tablaComprobacion.getModel();
+        DefaultTableModel modeloGanancias =(DefaultTableModel) tablaGanancias.getModel();
+        
+        modeloPrincipal.setRowCount(0);
+        modeloGastos.setRowCount(0);
+        modeloGenerales.setRowCount(0);
+        modeloComprobacion.setRowCount(0);
+        modeloGanancias.setRowCount(0);
+
+        Map<String, String> nombresCuentas = new HashMap<>();
+        Map<String, String> gruposCuentas = new HashMap<>();
+        Map<String, String> fechasDocumentos = new HashMap<>();
+        Map<String, Double> gastosPorConcepto = new LinkedHashMap<>();
+        
+        double totalIngresos = 0;
+        double totalGastos = 0;
+        
+        try {
+            try (Scanner lectorCatalogo = new Scanner(archivoCatalogo, "UTF-8")) {
+                while (lectorCatalogo.hasNextLine()) {
+                    String linea = lectorCatalogo.nextLine();
+                    
+                    if (linea.trim().isEmpty()) {
+                        continue;
+                    }
+                    String[] cuenta = linea.split(" - ", -1);
+                    
+                    if (cuenta.length < 11) {
+                        continue;
+                    }
+                    
+                    nombresCuentas.put(
+                        cuenta[0].trim(),
+                        cuenta[1].trim()
+                    );
+                    gruposCuentas.put(
+                        cuenta[0].trim(),
+                        cuenta[5].trim()
+                    );
+                }
+            }
+            try (Scanner lectorCabecera = new Scanner(archivoCabecera, "UTF-8")) {
+                while (lectorCabecera.hasNextLine()) {
+                   String linea = lectorCabecera.nextLine();
+                   
+                   if (linea.trim().isEmpty()) {
+                       continue;
+                   }
+                   String[] cabecera = linea.split(" - ", -1);
+                   
+                   if (cabecera.length < 2) {
+                       continue;
+                   }
+                   fechasDocumentos.put(
+                        cabecera[0].trim(),
+                        cabecera[1].trim()
+                   );
+                }
+            }
+            try (Scanner lectorDetalle = new Scanner(archivoDetalle, "UTF-8")) {
+                while (lectorDetalle.hasNextLine()) {
+                    String linea = lectorDetalle.nextLine();
+                    if (linea.trim().isEmpty()) {
+                        continue;
+                    }
+                    
+                    String[] detalle = linea.split(" - ", -1);
+                    
+                    if (detalle.length < 5) {
+                        continue;
+                    }
+                    String documento = detalle[0].trim();
+                    String cuenta = detalle[2].trim();
+                    
+                    double debe = convertirNumero(detalle[3]);
+                    double haber = convertirNumero(detalle[4]);
+                    
+                    String descripcion = nombresCuentas.get(cuenta);
+                    
+                    if (descripcion == null) {
+                        descripcion = "Cuenta no encontrada";
+                    }
+                    
+                    String grupo = gruposCuentas.get(cuenta);
+                    
+                    if (grupo == null) {
+                        grupo = "";
+                    }
+                    String fecha = fechasDocumentos.get(documento);
+                    
+                    if (fecha == null) {
+                        fecha = "";
+                    }
+                    modeloComprobacion.addRow(new Object[]{
+                        cuenta,
+                        descripcion,
+                        String.format("%.2f", debe),
+                        String.format("%.2f", haber)
+                    });
+                    if (grupo.equalsIgnoreCase("Gastos")) {
+                        modeloPrincipal.addRow(new Object[]{
+                            cuenta,
+                            descripcion,
+                            fecha,
+                            String.format("%.2f", debe)
+                        });
+                        
+                        modeloGastos.addRow(new Object[]{
+                            descripcion,
+                            String.format("%.2f", debe)
+                        });
+                        double acumulado = 0;
+                        
+                        if (gastosPorConcepto.containsKey(descripcion)) {
+                            acumulado = gastosPorConcepto.get(descripcion);
+                        }
+                        
+                        gastosPorConcepto.put(
+                            descripcion,
+                            acumulado + debe
+                        );
+                        totalGastos += debe;
+                    }
+                    if (grupo.equalsIgnoreCase("Ingresos")) {
+                        totalIngresos += haber;
+                    }
+                }
+                for (Map.Entry<String, Double> gasto: gastosPorConcepto.entrySet()) {
+                    modeloGenerales.addRow(new Object[]{
+                        gasto.getKey(),
+                        String.format("%.2f", gasto.getValue())
+                    });
+                }
+                modeloGanancias.addRow(new Object[] {"Ingresos",String.format("%.2f", totalIngresos)});
+                modeloGanancias.addRow(new Object[]{"Gastos",String.format("%.2f", totalGastos)});
+                modeloGanancias.addRow(new Object[]{"Resultado del período",String.format("%.2f",totalIngresos - totalGastos)});
+            }
+        } catch (IOException error) {
+            JOptionPane.showMessageDialog(this,"No se pudieron cargar los reportes: "+ error.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private JPanel crearMenu() {
@@ -72,7 +233,6 @@ public class ResumenGastosGenerales extends JFrame {
         movimiento.add(crearOpcion("Registro de transacciones"));
 
         procesos.add(crearOpcion("Cierre diario"));
-        procesos.add(crearOpcion("Cierre fiscal"));
 
         consultas.add(crearOpcion("Catálogo de cuentas"));
         consultas.add(crearOpcion("Transacciones por fecha"));
@@ -315,26 +475,7 @@ public class ResumenGastosGenerales extends JFrame {
             "Monto"
         };
 
-        Object[][] datos = {
-            {
-                "6101",
-                "Servicios generales",
-                "12/12/2026",
-                "2,500.00"
-            },
-            {
-                "6102",
-                "Gastos de nómina",
-                "12/12/2026",
-                "18,000.00"
-            },
-            {
-                "6103",
-                "Materiales y suministros",
-                "13/12/2026",
-                "4,500.00"
-            }
-        };
+        Object[][] datos = {};
 
         tablaPrincipal = crearTabla(columnas, datos);
 
@@ -349,90 +490,68 @@ public class ResumenGastosGenerales extends JFrame {
 
         return tarjeta;
     }
-
     private JPanel crearResumenes() {
         JPanel panel = new JPanel(new GridLayout(1, 4, 16, 0));
         panel.setOpaque(false);
         panel.setPreferredSize(new Dimension(1, 225));
-
+        
+        tablaGastos = crearTabla(
+            new String[]{"Concepto", "Importe"},
+            new Object[][]{}
+        );
+        tablaGastosGenerales = crearTabla(
+            new String[]{"Concepto", "Monto"},
+            new Object[][]{}
+        );
+        tablaComprobacion = crearTabla(
+            new String[]{"Cuenta", "Descripción", "Debe", "Haber"},
+            new Object[][]{}
+        );
+        tablaGanancias = crearTabla(
+            new String[]{"Concepto", "Importe"},
+            new Object[][]{}
+        );
+        panel.add(crearTarjetaPequena("Gastos", tablaGastos));
         panel.add(crearTarjetaPequena(
-                "Gastos",
-                new String[]{"Concepto", "Importe"},
-                new Object[][]{
-                    {"Servicios", "2,500.00"},
-                    {"Nómina", "18,000.00"},
-                    {"Suministros", "4,500.00"}
-                }
+            "Gastos generales", tablaGastosGenerales
         ));
-
         panel.add(crearTarjetaPequena(
-                "Gastos generales",
-                new String[]{"Concepto", "Monto"},
-                new Object[][]{
-                    {"Administrativos", "12,000.00"},
-                    {"Operativos", "8,500.00"},
-                    {"Total", "20,500.00"}
-                }
+            "Balanza de comprobación", tablaComprobacion
         ));
-
         panel.add(crearTarjetaPequena(
-                "Balanza de comprobación",
-                new String[]{"Cuenta", "Debe", "Haber"},
-                new Object[][]{
-                    {"Servicios", "2,500.00", "0.00"},
-                    {"Nómina", "18,000.00", "0.00"},
-                    {"Gastos", "4,500.00", "0.00"}
-                }
+            "Estado de ganancias y pérdidas", tablaGanancias
         ));
-
-        panel.add(crearTarjetaPequena(
-                "Estado de ganancias y pérdidas",
-                new String[]{"Concepto", "Importe"},
-                new Object[][]{
-                    {"Ingresos", "85,000.00"},
-                    {"Gastos", "25,000.00"},
-                    {"Utilidad", "60,000.00"}
-                }
-        ));
-
+        
         return panel;
     }
 
-    private JPanel crearTarjetaPequena(
-            String tituloTexto,
-            String[] columnas,
-            Object[][] datos
-    ) {
-        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, 20);
-        tarjeta.setLayout(new BorderLayout(0, 10));
-        tarjeta.setBorder(BorderFactory.createEmptyBorder(17, 16, 17, 16));
-
-        JLabel titulo = new JLabel("<html>" + tituloTexto + "</html>");
+    private JPanel crearTarjetaPequena(String tituloTexto, JTable tabla) {
+        JPanel tarjeta = new JPanel(new BorderLayout(0, 10));
+        tarjeta.setBackground(Color.WHITE);
+        tarjeta.setBorder(new BordeRedondeado(BORDE, 18, 1));
+    
+        JLabel titulo = new JLabel(tituloTexto);
+        titulo.setBorder(BorderFactory.createEmptyBorder(14, 16, 0, 16));
         titulo.setFont(new Font("Bahnschrift", Font.BOLD, 16));
         titulo.setForeground(AZUL_OSCURO);
-
-        JTable tabla = crearTabla(columnas, datos);
+    
         tabla.setRowHeight(29);
         tabla.setFont(new Font("Bahnschrift", Font.PLAIN, 13));
         tabla.getTableHeader().setFont(
-                new Font("Bahnschrift", Font.BOLD, 13)
+            new Font("Bahnschrift", Font.BOLD, 13)
         );
-        tabla.getTableHeader().setPreferredSize(
-                new Dimension(1, 34)
-        );
+        tabla.getTableHeader().setBackground(AZUL);
+        tabla.getTableHeader().setForeground(Color.WHITE);
+        tabla.getTableHeader().setReorderingAllowed(false);
 
         JScrollPane scroll = new JScrollPane(tabla);
-        scroll.setBorder(BorderFactory.createLineBorder(
-                new Color(210, 220, 232)
-        ));
-        scroll.getViewport().setBackground(Color.WHITE);
-
+        scroll.setBorder(BorderFactory.createEmptyBorder(0, 12, 14, 12));
+    
         tarjeta.add(titulo, BorderLayout.NORTH);
         tarjeta.add(scroll, BorderLayout.CENTER);
 
         return tarjeta;
     }
-
     private JTable crearTabla(String[] columnas, Object[][] datos) {
         DefaultTableModel modelo = new DefaultTableModel(
                 datos, columnas
@@ -464,6 +583,19 @@ public class ResumenGastosGenerales extends JFrame {
                 new Dimension(1, 41)
         );
         tabla.getTableHeader().setReorderingAllowed(false);
+        DefaultTableCellRenderer encabezado
+        = new DefaultTableCellRenderer();
+        
+        encabezado.setHorizontalAlignment(SwingConstants.CENTER);
+        encabezado.setOpaque(true);
+        encabezado.setBackground(AZUL);
+        encabezado.setForeground(Color.WHITE);
+        encabezado.setFont(
+                new Font("Bahnschrift", Font.BOLD, 14)
+        );
+        for (int i = 0; i < tabla.getColumnCount(); i++) {
+            tabla.getColumnModel().getColumn(i).setHeaderRenderer(encabezado);
+        }
 
         DefaultTableCellRenderer centro =
                 new DefaultTableCellRenderer();
@@ -723,23 +855,23 @@ public class ResumenGastosGenerales extends JFrame {
         jPanel1 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jScrollPane5 = new javax.swing.JScrollPane();
-        jTable5 = new javax.swing.JTable();
+        tablaGastos = new javax.swing.JTable();
         jLabel4 = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jScrollPane6 = new javax.swing.JScrollPane();
-        jTable6 = new javax.swing.JTable();
+        tablaPrincipal = new javax.swing.JTable();
         jLabel6 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jScrollPane7 = new javax.swing.JScrollPane();
-        jTable7 = new javax.swing.JTable();
+        tablaGanancias = new javax.swing.JTable();
         jLabel7 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jScrollPane4 = new javax.swing.JScrollPane();
-        jTable4 = new javax.swing.JTable();
+        tablaComprobacion = new javax.swing.JTable();
         jLabel3 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jScrollPane8 = new javax.swing.JScrollPane();
-        jTable8 = new javax.swing.JTable();
+        tablaGastosGenerales = new javax.swing.JTable();
         jLabel8 = new javax.swing.JLabel();
         jButton2 = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
@@ -769,7 +901,7 @@ public class ResumenGastosGenerales extends JFrame {
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
-        jTable5.setModel(new javax.swing.table.DefaultTableModel(
+        tablaGastos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
                 {null, null},
@@ -780,7 +912,7 @@ public class ResumenGastosGenerales extends JFrame {
                 "Concepto", "Importe"
             }
         ));
-        jScrollPane5.setViewportView(jTable5);
+        jScrollPane5.setViewportView(tablaGastos);
 
         jLabel4.setText("Gastos");
 
@@ -807,7 +939,7 @@ public class ResumenGastosGenerales extends JFrame {
                 .addGap(59, 59, 59))
         );
 
-        jTable6.setModel(new javax.swing.table.DefaultTableModel(
+        tablaPrincipal.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -818,10 +950,10 @@ public class ResumenGastosGenerales extends JFrame {
                 "Cuenta", "Descripcion", "Fecha", "Monto"
             }
         ));
-        jScrollPane6.setViewportView(jTable6);
-        if (jTable6.getColumnModel().getColumnCount() > 0) {
-            jTable6.getColumnModel().getColumn(1).setHeaderValue("Descripcion");
-            jTable6.getColumnModel().getColumn(2).setHeaderValue("Fecha");
+        jScrollPane6.setViewportView(tablaPrincipal);
+        if (tablaPrincipal.getColumnModel().getColumnCount() > 0) {
+            tablaPrincipal.getColumnModel().getColumn(1).setHeaderValue("Descripcion");
+            tablaPrincipal.getColumnModel().getColumn(2).setHeaderValue("Fecha");
         }
 
         jLabel6.setText("Gastos generales");
@@ -849,7 +981,7 @@ public class ResumenGastosGenerales extends JFrame {
                 .addGap(59, 59, 59))
         );
 
-        jTable7.setModel(new javax.swing.table.DefaultTableModel(
+        tablaGanancias.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
                 {null, null},
@@ -860,7 +992,7 @@ public class ResumenGastosGenerales extends JFrame {
                 "Concepto", "Importe"
             }
         ));
-        jScrollPane7.setViewportView(jTable7);
+        jScrollPane7.setViewportView(tablaGanancias);
 
         jLabel7.setText("Estado de ganancia y perdidas");
 
@@ -887,7 +1019,7 @@ public class ResumenGastosGenerales extends JFrame {
                 .addGap(59, 59, 59))
         );
 
-        jTable4.setModel(new javax.swing.table.DefaultTableModel(
+        tablaComprobacion.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -898,7 +1030,7 @@ public class ResumenGastosGenerales extends JFrame {
                 "Cuenta", "Descripción", "Debe", "Haber"
             }
         ));
-        jScrollPane4.setViewportView(jTable4);
+        jScrollPane4.setViewportView(tablaComprobacion);
 
         jLabel3.setText("Balanza de comprobación");
 
@@ -925,7 +1057,7 @@ public class ResumenGastosGenerales extends JFrame {
                 .addGap(17, 17, 17))
         );
 
-        jTable8.setModel(new javax.swing.table.DefaultTableModel(
+        tablaGastosGenerales.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
                 {null, null},
@@ -936,7 +1068,7 @@ public class ResumenGastosGenerales extends JFrame {
                 "Concepto", "Monto"
             }
         ));
-        jScrollPane8.setViewportView(jTable8);
+        jScrollPane8.setViewportView(tablaGastosGenerales);
 
         jLabel8.setText("Gastos generales");
 
@@ -1160,10 +1292,10 @@ public static void main(String[] args) {
     private javax.swing.JScrollPane jScrollPane6;
     private javax.swing.JScrollPane jScrollPane7;
     private javax.swing.JScrollPane jScrollPane8;
-    private javax.swing.JTable jTable4;
-    private javax.swing.JTable jTable5;
-    private javax.swing.JTable jTable6;
-    private javax.swing.JTable jTable7;
-    private javax.swing.JTable jTable8;
+    private javax.swing.JTable tablaComprobacion;
+    private javax.swing.JTable tablaGanancias;
+    private javax.swing.JTable tablaGastos;
+    private javax.swing.JTable tablaGastosGenerales;
+    private javax.swing.JTable tablaPrincipal;
     // End of variables declaration//GEN-END:variables
 }

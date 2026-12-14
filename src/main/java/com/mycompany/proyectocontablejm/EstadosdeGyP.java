@@ -5,7 +5,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.print.PrinterException;
+import java.io.File;
+import java.io.IOException;
 import java.text.MessageFormat;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -26,7 +31,116 @@ public class EstadosdeGyP extends JFrame {
 
     public EstadosdeGyP() {
         crearVentana();
+        cargarEstadoResultados();
     }
+    private double convertirNumero(String texto) {
+    try {
+        return Double.parseDouble(texto.trim());
+    } catch (NumberFormatException error) {
+        return 0.0;
+    }
+}
+    private void cargarEstadoResultados() {
+    File archivoCatalogo = new File(
+            "./GuardadoDatos/CatologoCuentas.txt"
+    );
+
+    File archivoDetalle = new File(
+            "./GuardadoDatos/DetalleTransacciones.txt"
+    );
+
+    DefaultTableModel modelo
+            = (DefaultTableModel) tabla.getModel();
+
+    modelo.setRowCount(0);
+
+    Map<String, String> gruposCuentas = new HashMap<>();
+
+    double totalIngresos = 0;
+    double totalGastos = 0;
+
+    try {
+        try (Scanner lector = new Scanner(archivoCatalogo, "UTF-8")) {
+            while (lector.hasNextLine()) {
+                String linea = lector.nextLine();
+
+                if (linea.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] datos = linea.split(" - ", -1);
+
+                if (datos.length < 11) {
+                    continue;
+                }
+
+                gruposCuentas.put(datos[0], datos[5]);
+            }
+        }
+
+        try (Scanner lector = new Scanner(archivoDetalle, "UTF-8")) {
+            while (lector.hasNextLine()) {
+                String linea = lector.nextLine();
+
+                if (linea.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] datos = linea.split(" - ", -1);
+
+                if (datos.length < 5) {
+                    continue;
+                }
+
+                String cuenta = datos[2];
+                String grupo = gruposCuentas.getOrDefault(cuenta, "");
+
+                double debe = convertirNumero(datos[3]);
+                double haber = convertirNumero(datos[4]);
+
+                if (grupo.equalsIgnoreCase("Ingresos")) {
+                    totalIngresos += haber - debe;
+                }
+
+                if (grupo.equalsIgnoreCase("Gastos")) {
+                    totalGastos += debe - haber;
+                }
+            }
+        }
+
+        double resultado = totalIngresos - totalGastos;
+
+        modelo.addRow(new Object[]{
+            "Ingresos",
+            String.format("%.2f", totalIngresos),
+            "0.00",
+            String.format("%.2f", totalIngresos)
+        });
+
+        modelo.addRow(new Object[]{
+            "Gastos",
+            "0.00",
+            String.format("%.2f", totalGastos),
+            String.format("%.2f", -totalGastos)
+        });
+
+        modelo.addRow(new Object[]{
+            "Resultado del período",
+            String.format("%.2f", totalIngresos),
+            String.format("%.2f", totalGastos),
+            String.format("%.2f", resultado)
+        });
+
+    } catch (IOException error) {
+        JOptionPane.showMessageDialog(
+                this,
+                "No se pudieron cargar los datos: "
+                + error.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
 
     private void crearVentana() {
         setTitle("JM Contable | Estado de ganancias y pérdidas");
@@ -77,7 +191,6 @@ public class EstadosdeGyP extends JFrame {
         movimiento.add(crearOpcion("Registro de transacciones"));
 
         procesos.add(crearOpcion("Cierre diario"));
-        procesos.add(crearOpcion("Cierre fiscal"));
 
         consultas.add(crearOpcion("Catálogo de cuentas"));
         consultas.add(crearOpcion("Transacciones por fecha"));
@@ -334,26 +447,7 @@ public class EstadosdeGyP extends JFrame {
             "Resultados"
         };
 
-        Object[][] datos = {
-            {
-                "Ventas y servicios",
-                "85,000.00",
-                "0.00",
-                "85,000.00"
-            },
-            {
-                "Gastos operativos",
-                "0.00",
-                "25,000.00",
-                "-25,000.00"
-            },
-            {
-                "Utilidad neta del período",
-                "85,000.00",
-                "25,000.00",
-                "60,000.00"
-            }
-        };
+        Object[][] datos = {};
 
         DefaultTableModel modelo = new DefaultTableModel(
                 datos, columnas
@@ -384,6 +478,22 @@ public class EstadosdeGyP extends JFrame {
                 new Dimension(1, 45)
         );
         nuevaTabla.getTableHeader().setReorderingAllowed(false);
+        DefaultTableCellRenderer encabezado
+        = new DefaultTableCellRenderer();
+
+encabezado.setHorizontalAlignment(SwingConstants.CENTER);
+encabezado.setOpaque(true);
+encabezado.setBackground(AZUL);
+encabezado.setForeground(Color.WHITE);
+encabezado.setFont(
+        new Font("Bahnschrift", Font.BOLD, 14)
+);
+
+for (int i = 0; i < nuevaTabla.getColumnCount(); i++) {
+    nuevaTabla.getColumnModel()
+            .getColumn(i)
+            .setHeaderRenderer(encabezado);
+}
 
         DefaultTableCellRenderer centro =
                 new DefaultTableCellRenderer();
@@ -659,7 +769,6 @@ public class EstadosdeGyP extends JFrame {
         MnTransacciones1 = new javax.swing.JMenuItem();
         jMenu6 = new javax.swing.JMenu();
         jMenuItem8 = new javax.swing.JMenuItem();
-        jMenuItem9 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
@@ -745,9 +854,6 @@ public class EstadosdeGyP extends JFrame {
 
         jMenuItem8.setText("Cierre diario");
         jMenu6.add(jMenuItem8);
-
-        jMenuItem9.setText("Cierre fiscal");
-        jMenu6.add(jMenuItem9);
 
         jMenuBar2.add(jMenu6);
 
@@ -867,7 +973,6 @@ public static void main(String[] args) {
     private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem8;
-    private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane5;
     private javax.swing.JTable jTable5;

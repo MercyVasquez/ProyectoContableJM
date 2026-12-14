@@ -313,15 +313,15 @@ Image imagen = escalarAltaCalidad(
         jMenu4 = new javax.swing.JMenu();
         MmCierrediario = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
-        jMenuItem10 = new javax.swing.JMenuItem();
-        jMenuItem11 = new javax.swing.JMenuItem();
-        jMenu1 = new javax.swing.JMenu();
-        jMenu8 = new javax.swing.JMenu();
-        jMenu9 = new javax.swing.JMenu();
-        jMenu10 = new javax.swing.JMenu();
-        jMenu11 = new javax.swing.JMenu();
-        jMenu12 = new javax.swing.JMenu();
-        jMenu13 = new javax.swing.JMenu();
+        BnCuentasCatalogo = new javax.swing.JMenuItem();
+        BnTransaccionesxfecha = new javax.swing.JMenuItem();
+        BnTransaccionrangof = new javax.swing.JMenuItem();
+        BnTransxdoc = new javax.swing.JMenuItem();
+        BnTransxTipoDoc = new javax.swing.JMenuItem();
+        BnBalanzageneral = new javax.swing.JMenuItem();
+        BnBalanzacomprobacion = new javax.swing.JMenuItem();
+        BnResumengastosGen = new javax.swing.JMenuItem();
+        BnEstadoGananciaPerdida = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -377,33 +377,42 @@ Image imagen = escalarAltaCalidad(
 
         jMenu7.setText("Consultas");
 
-        jMenuItem10.setText("Catalogo de cuentas");
-        jMenu7.add(jMenuItem10);
+        BnCuentasCatalogo.setText("Catalogo de cuentas");
+        BnCuentasCatalogo.addActionListener(this::BnCuentasCatalogoActionPerformed);
+        jMenu7.add(BnCuentasCatalogo);
 
-        jMenuItem11.setText("Transacciones por fecha");
-        jMenuItem11.addActionListener(this::jMenuItem11ActionPerformed);
-        jMenu7.add(jMenuItem11);
+        BnTransaccionesxfecha.setText("Transacciones por fecha");
+        BnTransaccionesxfecha.addActionListener(this::BnTransaccionesxfechaActionPerformed);
+        jMenu7.add(BnTransaccionesxfecha);
 
-        jMenu1.setText("Transacciones por rango de fechas");
-        jMenu7.add(jMenu1);
+        BnTransaccionrangof.setText("Transacciones por rango de fechas");
+        BnTransaccionrangof.addActionListener(this::BnTransaccionrangofActionPerformed);
+        jMenu7.add(BnTransaccionrangof);
 
-        jMenu8.setText("Transacciones por documentos");
-        jMenu7.add(jMenu8);
+        BnTransxdoc.setText("Transacciones por documentos");
+        BnTransxdoc.setToolTipText("");
+        BnTransxdoc.addActionListener(this::BnTransxdocActionPerformed);
+        jMenu7.add(BnTransxdoc);
 
-        jMenu9.setText("Transacciones por tipo de documentos");
-        jMenu7.add(jMenu9);
+        BnTransxTipoDoc.setText("Transacciones por tipo de documentos");
+        BnTransxTipoDoc.addActionListener(this::BnTransxTipoDocActionPerformed);
+        jMenu7.add(BnTransxTipoDoc);
 
-        jMenu10.setText("Balanza general (Activos, Pasivos y Capital)");
-        jMenu7.add(jMenu10);
+        BnBalanzageneral.setText("Balanza general (Activos, Pasivos y Capital)");
+        BnBalanzageneral.addActionListener(this::BnBalanzageneralActionPerformed);
+        jMenu7.add(BnBalanzageneral);
 
-        jMenu11.setText("Balanza por comprobacion");
-        jMenu7.add(jMenu11);
+        BnBalanzacomprobacion.setText("Balanza por comprobacion");
+        BnBalanzacomprobacion.addActionListener(this::BnBalanzacomprobacionActionPerformed);
+        jMenu7.add(BnBalanzacomprobacion);
 
-        jMenu12.setText("Resumen de gastos generales");
-        jMenu7.add(jMenu12);
+        BnResumengastosGen.setText("Resumen de gastos generales");
+        BnResumengastosGen.addActionListener(this::BnResumengastosGenActionPerformed);
+        jMenu7.add(BnResumengastosGen);
 
-        jMenu13.setText("Estado de ganacias y perdidad");
-        jMenu7.add(jMenu13);
+        BnEstadoGananciaPerdida.setText("Estado de ganacias y perdidas");
+        BnEstadoGananciaPerdida.addActionListener(this::BnEstadoGananciaPerdidaActionPerformed);
+        jMenu7.add(BnEstadoGananciaPerdida);
 
         jMenuBar1.add(jMenu7);
 
@@ -443,9 +452,50 @@ Image imagen = escalarAltaCalidad(
         user.setVisible(true);
     }//GEN-LAST:event_MmUsuarioActionPerformed
 
-    private void jMenuItem11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem11ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jMenuItem11ActionPerformed
+    private void BnTransaccionesxfechaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnTransaccionesxfechaActionPerformed
+        TransporUnafecha tuf = new TransporUnafecha();
+        tuf.setVisible(true);
+    }//GEN-LAST:event_BnTransaccionesxfechaActionPerformed
+
+    private void BnCuentasCatalogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnCuentasCatalogoActionPerformed
+        CuentasCatalogo cc = new CuentasCatalogo();
+        cc.setVisible(true);
+    }//GEN-LAST:event_BnCuentasCatalogoActionPerformed
+
+    private void BnTransaccionrangofActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnTransaccionrangofActionPerformed
+        Transaccionesporfecha tf = new Transaccionesporfecha();
+        tf.setVisible(true);
+    }//GEN-LAST:event_BnTransaccionrangofActionPerformed
+
+    private void BnTransxdocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnTransxdocActionPerformed
+        TransDocumento td = new TransDocumento();
+        td.setVisible(true);
+    }//GEN-LAST:event_BnTransxdocActionPerformed
+
+    private void BnTransxTipoDocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnTransxTipoDocActionPerformed
+        TransTipodocumento ttd = new TransTipodocumento();
+        ttd.setVisible(true);
+    }//GEN-LAST:event_BnTransxTipoDocActionPerformed
+
+    private void BnBalanzageneralActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnBalanzageneralActionPerformed
+        Balanzageneral bg = new Balanzageneral();
+        bg.setVisible(true);
+    }//GEN-LAST:event_BnBalanzageneralActionPerformed
+
+    private void BnBalanzacomprobacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnBalanzacomprobacionActionPerformed
+        BalanzaComprobacion bc = new BalanzaComprobacion();
+        bc.setVisible(true);
+    }//GEN-LAST:event_BnBalanzacomprobacionActionPerformed
+
+    private void BnResumengastosGenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnResumengastosGenActionPerformed
+        ResumenGastosGenerales rgg = new ResumenGastosGenerales();
+        rgg.setVisible(true);
+    }//GEN-LAST:event_BnResumengastosGenActionPerformed
+
+    private void BnEstadoGananciaPerdidaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnEstadoGananciaPerdidaActionPerformed
+        EstadosdeGyP egp = new EstadosdeGyP();
+        egp.setVisible(true);
+    }//GEN-LAST:event_BnEstadoGananciaPerdidaActionPerformed
 
     /**
      * @param args the command line arguments
@@ -469,29 +519,29 @@ Image imagen = escalarAltaCalidad(
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new PanelInfo("Admin").setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new PanelPrincipal("Admin").setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenuItem BnBalanzacomprobacion;
+    private javax.swing.JMenuItem BnBalanzageneral;
+    private javax.swing.JMenuItem BnCuentasCatalogo;
+    private javax.swing.JMenuItem BnEstadoGananciaPerdida;
+    private javax.swing.JMenuItem BnResumengastosGen;
+    private javax.swing.JMenuItem BnTransaccionesxfecha;
+    private javax.swing.JMenuItem BnTransaccionrangof;
+    private javax.swing.JMenuItem BnTransxTipoDoc;
+    private javax.swing.JMenuItem BnTransxdoc;
     private javax.swing.JMenu MMantenimiento;
     private javax.swing.JMenuItem MmCatalogo;
     private javax.swing.JMenuItem MmCierrediario;
     private javax.swing.JMenuItem MmUsuario;
     private javax.swing.JMenuItem MnTransacciones;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JMenu jMenu1;
-    private javax.swing.JMenu jMenu10;
-    private javax.swing.JMenu jMenu11;
-    private javax.swing.JMenu jMenu12;
-    private javax.swing.JMenu jMenu13;
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenu jMenu4;
     private javax.swing.JMenu jMenu7;
-    private javax.swing.JMenu jMenu8;
-    private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
-    private javax.swing.JMenuItem jMenuItem10;
-    private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }

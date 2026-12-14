@@ -4,7 +4,7 @@
  */
 package proyectocontablejm;
 
-import com.mycompany.proyectocontablejm.PanelInfo;
+import com.mycompany.proyectocontablejm.PanelPrincipal;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -246,7 +246,7 @@ public class Login extends javax.swing.JFrame {
 
         if (encontrado) {
             JOptionPane.showMessageDialog(this, "Hola, bienvenido");
-            PanelInfo panel = new PanelInfo(nivel);
+            PanelPrincipal panel = new PanelPrincipal(nivel);
             panel.setVisible(true);
             this.dispose();
         } else {

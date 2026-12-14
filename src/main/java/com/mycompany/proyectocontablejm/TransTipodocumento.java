@@ -5,12 +5,17 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.print.PrinterException;
+import java.io.File;
+import java.io.IOException;
 import java.text.MessageFormat;
+import java.util.Scanner;
+import java.util.regex.Pattern;
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 public class TransTipodocumento extends JFrame {
 
@@ -21,13 +26,81 @@ public class TransTipodocumento extends JFrame {
     private final Color FONDO = new Color(243, 249, 255);
     private final Color ROJO = new Color(239, 83, 92);
     private final Color BORDE = new Color(193, 213, 235);
-
+    private TableRowSorter<DefaultTableModel> filtroTabla;
     private JTable tabla;
     private JComboBox<String> tipoDocumento;
 
     public TransTipodocumento() {
         crearVentana();
+        DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
+        filtroTabla = new TableRowSorter<>(modelo);
+        tabla.setRowSorter(filtroTabla);
+        cargarTransacciones();
     }
+    private void cargarTransacciones() {
+      File archivoCabecera = new File("./GuardadoDatos/CabeceraTransacciones.txt");
+      File archivoDetalle = new File("./GuardadoDatos/DetalleTransacciones.txt");
+      
+      DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
+      modelo.setRowCount(0);
+      try (Scanner lectorCabecera = new Scanner(archivoCabecera, "UTF-8")) {
+          
+          while (lectorCabecera.hasNextLine()) {
+              String lineaCabecera = lectorCabecera.nextLine();
+              if (lineaCabecera.trim().isEmpty()) {
+                  continue;
+              }
+              String[] cabecera = lineaCabecera.split(" - ", -1);
+              if (cabecera.length < 6) {
+                  continue;
+              }
+              String numeroDocumento = cabecera[0];
+              double totalDebito = 0;
+              double totalCredito = 0;
+              
+              try (Scanner lectorDetalle = new Scanner(archivoDetalle, "UTF-8")) {
+                  while (lectorDetalle.hasNextLine()) {
+                      String lineaDetalle = lectorDetalle.nextLine();
+                      if (lineaDetalle.trim().isEmpty()) {
+                          continue;
+                      }
+                      String[] detalle = lineaDetalle.split(" - ", -1);
+                      if (detalle.length < 5) {
+                          continue;
+                      }
+                      if (detalle[0].equals(numeroDocumento)) {
+                          totalDebito += convertirNumero(detalle[3]);
+                          totalCredito += convertirNumero(detalle[4]);
+                      }
+                  }
+              }
+              modelo.addRow(new Object[]{
+                  cabecera[0],
+                  cabecera[1],
+                  cabecera[2],
+                  cabecera[3],
+                  String.format("%.2f", totalDebito),
+                  String.format("%.2f", totalCredito),
+                  cabecera[5]
+              });
+          }
+      } catch (IOException error) {
+          JOptionPane.showMessageDialog(
+                this,
+                "No se pudieron cargar las transacciones: "
+                + error.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+          );
+      }
+    }
+    private double convertirNumero(String texto) {
+          try {
+              return Double.parseDouble(texto.trim());
+          } catch (NumberFormatException error) {
+              return 0;
+          }
+      }
 
     private void crearVentana() {
         setTitle("JM Contable | Transacciones por tipo de documento");
@@ -81,7 +154,6 @@ public class TransTipodocumento extends JFrame {
         movimiento.add(crearOpcion("Registro de transacciones"));
 
         procesos.add(crearOpcion("Cierre diario"));
-        procesos.add(crearOpcion("Cierre fiscal"));
 
         consultas.add(crearOpcion("Catálogo de cuentas"));
         consultas.add(crearOpcion("Transacciones por fecha"));
@@ -321,12 +393,11 @@ public class TransTipodocumento extends JFrame {
         JLabel etiquetaTipo = new JLabel("Tipo de documento");
         etiquetaTipo.setFont(new Font("Bahnschrift", Font.BOLD, 16));
         etiquetaTipo.setForeground(AZUL_OSCURO);
-
         tipoDocumento = new JComboBox<>(new String[]{
+            "Todos",
             "Factura",
-            "Recibo de ingreso",
-            "Recibo de egreso",
-            "Nota de crédito"
+            "Ajustes",
+            "Documento interno"
         });
 
         tipoDocumento.setFont(new Font("Bahnschrift", Font.PLAIN, 16));
@@ -340,7 +411,7 @@ public class TransTipodocumento extends JFrame {
         JButton botonBuscar = new JButton("Buscar");
         estiloBotonAzul(botonBuscar);
         botonBuscar.setPreferredSize(new Dimension(145, 42));
-        botonBuscar.addActionListener(evt -> buscarTransacciones());
+        botonBuscar.addActionListener(evt -> BnBuscarActionPerformed(evt));
 
         panel.add(etiquetaTipo);
         panel.add(tipoDocumento);
@@ -384,35 +455,7 @@ public class TransTipodocumento extends JFrame {
             "Monto"
         };
 
-        Object[][] datos = {
-            {
-                "001",
-                "12/12/2026",
-                "Factura",
-                "Cobro a cliente por servicios",
-                "10,000.00",
-                "0.00",
-                "10,000.00"
-            },
-            {
-                "002",
-                "12/12/2026",
-                "Recibo de egreso",
-                "Pago de servicios generales",
-                "0.00",
-                "2,500.00",
-                "2,500.00"
-            },
-            {
-                "003",
-                "13/12/2026",
-                "Recibo de ingreso",
-                "Venta de mercancía",
-                "8,000.00",
-                "0.00",
-                "8,000.00"
-            }
-        };
+        Object[][] datos = {};
 
         DefaultTableModel modelo = new DefaultTableModel(
                 datos, columnas
@@ -443,6 +486,22 @@ public class TransTipodocumento extends JFrame {
                 new Dimension(1, 43)
         );
         nuevaTabla.getTableHeader().setReorderingAllowed(false);
+        DefaultTableCellRenderer encabezado
+        = new DefaultTableCellRenderer();
+
+encabezado.setHorizontalAlignment(SwingConstants.CENTER);
+encabezado.setOpaque(true);
+encabezado.setBackground(AZUL);
+encabezado.setForeground(Color.WHITE);
+encabezado.setFont(
+        new Font("Bahnschrift", Font.BOLD, 14)
+);
+
+for (int i = 0; i < nuevaTabla.getColumnCount(); i++) {
+    nuevaTabla.getColumnModel()
+            .getColumn(i)
+            .setHeaderRenderer(encabezado);
+}
 
         DefaultTableCellRenderer centro =
                 new DefaultTableCellRenderer();
@@ -487,17 +546,6 @@ public class TransTipodocumento extends JFrame {
         botones.add(volver);
 
         return botones;
-    }
-
-    private void buscarTransacciones() {
-        String tipo = tipoDocumento.getSelectedItem().toString();
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Mostrando movimientos del tipo: " + tipo,
-                "Consulta actualizada",
-                JOptionPane.INFORMATION_MESSAGE
-        );
     }
 
     private void exportarPDF() {
@@ -727,8 +775,8 @@ public class TransTipodocumento extends JFrame {
         jLabel3 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        BnBuscar = new javax.swing.JButton();
+        CbTipoDocumento = new javax.swing.JComboBox<>();
         jMenuBar2 = new javax.swing.JMenuBar();
         MMantenimiento1 = new javax.swing.JMenu();
         MmUsuario1 = new javax.swing.JMenuItem();
@@ -737,7 +785,6 @@ public class TransTipodocumento extends JFrame {
         MnTransacciones1 = new javax.swing.JMenuItem();
         jMenu6 = new javax.swing.JMenu();
         jMenuItem8 = new javax.swing.JMenuItem();
-        jMenuItem9 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
         jMenuItem10 = new javax.swing.JMenuItem();
         jMenuItem11 = new javax.swing.JMenuItem();
@@ -803,10 +850,10 @@ public class TransTipodocumento extends JFrame {
 
         jLabel1.setText("Tipo de documento");
 
-        jButton1.setText("Buscar");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        BnBuscar.setText("Buscar");
+        BnBuscar.addActionListener(this::BnBuscarActionPerformed);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        CbTipoDocumento.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Factura", "Ajuste", "Documento interno" }));
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -816,9 +863,9 @@ public class TransTipodocumento extends JFrame {
                 .addGap(26, 26, 26)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(CbTipoDocumento, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jButton1)
+                .addComponent(BnBuscar)
                 .addContainerGap(375, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -826,12 +873,12 @@ public class TransTipodocumento extends JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addContainerGap(40, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButton1)
+                    .addComponent(BnBuscar)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGap(3, 3, 3)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel1)
-                            .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(CbTipoDocumento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addGap(35, 35, 35))
         );
 
@@ -861,9 +908,6 @@ public class TransTipodocumento extends JFrame {
 
         jMenuItem8.setText("Cierre diario");
         jMenu6.add(jMenuItem8);
-
-        jMenuItem9.setText("Cierre fiscal");
-        jMenu6.add(jMenuItem9);
 
         jMenuBar2.add(jMenu6);
 
@@ -945,9 +989,14 @@ public class TransTipodocumento extends JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    private void BnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BnBuscarActionPerformed
+        String tipoBuscado = tipoDocumento.getSelectedItem().toString().trim();
+        if (tipoBuscado.equals("Todos")) {
+            filtroTabla.setRowFilter(null);
+            return;
+        }
+        filtroTabla.setRowFilter(RowFilter.regexFilter("(?i)^"+ Pattern.quote(tipoBuscado)+ "$",2));
+    }//GEN-LAST:event_BnBuscarActionPerformed
 
     private void MmUsuario1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MmUsuario1ActionPerformed
         // TODO add your handling code here:
@@ -964,13 +1013,13 @@ public class TransTipodocumento extends JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BnBuscar;
+    private javax.swing.JComboBox<String> CbTipoDocumento;
     private javax.swing.JMenu MMantenimiento1;
     private javax.swing.JMenuItem MmUsuario1;
     private javax.swing.JMenuItem MnTransacciones1;
-    private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
-    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -989,7 +1038,6 @@ public class TransTipodocumento extends JFrame {
     private javax.swing.JMenuItem jMenuItem11;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem8;
-    private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
