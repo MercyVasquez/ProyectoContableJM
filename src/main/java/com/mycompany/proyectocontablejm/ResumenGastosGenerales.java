@@ -4,10 +4,8 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
-import java.awt.print.PrinterException;
 import java.io.File;
 import java.io.IOException;
-import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -17,6 +15,10 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import java.awt.print.Printable;
+import java.awt.print.PrinterJob;
+import java.awt.print.PrinterException;
+import java.text.MessageFormat;
 
 public class ResumenGastosGenerales extends JFrame {
 
@@ -636,33 +638,68 @@ public class ResumenGastosGenerales extends JFrame {
     }
 
     private void exportarPDF() {
-        try {
-            boolean exportado = tablaPrincipal.print(
+    try {
+        PrinterJob trabajo = PrinterJob.getPrinterJob();
+        trabajo.setJobName("Resumen de gastos generales - JM Contable");
+
+        trabajo.setPrintable((graficos, formatoPagina, numeroPagina) -> {
+
+            JTable tablaImprimir;
+            String titulo;
+
+            if (numeroPagina == 0) {
+                tablaImprimir = tablaPrincipal;
+                titulo = "Resumen de gastos generales";
+
+            } else if (numeroPagina == 1) {
+                tablaImprimir = tablaGastos;
+                titulo = "Gastos";
+
+            } else if (numeroPagina == 2) {
+                tablaImprimir = tablaGastosGenerales;
+                titulo = "Gastos generales";
+
+            } else if (numeroPagina == 3) {
+                tablaImprimir = tablaComprobacion;
+                titulo = "Balanza de comprobación";
+
+            } else if (numeroPagina == 4) {
+                tablaImprimir = tablaGanancias;
+                titulo = "Estado de ganancias y pérdidas";
+
+            } else {
+                return Printable.NO_SUCH_PAGE;
+            }
+
+            Printable reporteTabla = tablaImprimir.getPrintable(
                     JTable.PrintMode.FIT_WIDTH,
-                    new MessageFormat("Resumen de gastos generales"),
-                    new MessageFormat("JM Contable"),
-                    true,
-                    null,
-                    true,
-                    null
+                    new MessageFormat("\n\nJM Contable\n" + titulo + "\n\n"),
+                    new MessageFormat("Página {0}")
             );
 
-            if (exportado) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Selecciona Microsoft Print to PDF para guardar el reporte.",
-                        "Exportar PDF",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-            }
-        } catch (PrinterException error) {
+            return reporteTabla.print(graficos, formatoPagina, 0);
+        });
+
+        if (trabajo.printDialog()) {
+            trabajo.print();
+
             JOptionPane.showMessageDialog(
                     this,
-                    "No se pudo preparar el documento PDF.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
+                    "Selecciona Microsoft Print to PDF. "
+                    + "El archivo tendrá cinco páginas.",
+                    "Exportar PDF",
+                    JOptionPane.INFORMATION_MESSAGE
             );
         }
+
+    } catch (PrinterException error) {
+        JOptionPane.showMessageDialog(
+                this,
+                "No se pudo preparar el documento PDF.",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
     }
 
     private void estiloBotonAzul(JButton boton) {

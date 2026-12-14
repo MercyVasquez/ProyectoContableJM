@@ -4,7 +4,9 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.awt.print.Printable;
 import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
@@ -27,6 +29,7 @@ public class Balanzageneral extends JFrame {
     private final Color FONDO = new Color(243, 249, 255);
     private final Color ROJO = new Color(239, 83, 92);
     private final Color BORDE = new Color(193, 213, 235);
+    private JPanel contenidoReporte;
 
 
     public Balanzageneral() {
@@ -253,7 +256,8 @@ public class Balanzageneral extends JFrame {
         principal.setBackground(FONDO);
 
         principal.add(crearMenu(), BorderLayout.NORTH);
-        principal.add(crearCuerpo(), BorderLayout.CENTER);
+        contenidoReporte = crearCuerpo();
+        principal.add(contenidoReporte, BorderLayout.CENTER);
 
         setContentPane(principal);
     }
@@ -717,33 +721,73 @@ private JPanel crearTarjetaPequena(String tituloTexto, JTable tablaPequena) {
 
     private void exportarPDF() {
         try {
-            boolean exportado = tablaBalanza.print(
-                    JTable.PrintMode.FIT_WIDTH,
-                    new MessageFormat("Balanza general"),
-                    new MessageFormat("JM Contable"),
-                    true,
-                    null,
-                    true,
-                    null
+            PrinterJob trabajo = PrinterJob.getPrinterJob();
+            trabajo.setJobName("Balanza de comprobación - JM Contable");
+            trabajo.setPrintable((graficos, formatoPagina, numeroPagina) -> {
+                JTable tablaImprimir;
+                String titulo;
+                if (numeroPagina == 0) {
+                    tablaImprimir = tablaBalanza;
+                    titulo = "Balanza general - Resumen de activos, pasivos y capital";
+                } else if (numeroPagina == 1) {
+                    tablaImprimir = tablaGanancias;
+                    titulo = "Estado de ganancias y pérdidas";
+                } else if (numeroPagina == 2) {
+                    tablaImprimir = tablaGeneral;
+                    titulo = "Balanza general";
+                } else if (numeroPagina == 3) {
+                    tablaImprimir = tablaComprobacion;
+                    titulo = "Balanza de comprobación";
+                } else if (numeroPagina == 4) {
+                    tablaImprimir = tablaGastos;
+                    titulo = "Resumen de gastos";
+                } else {
+                    return Printable.NO_SUCH_PAGE;
+                }
+                Printable reporteTabla = tablaImprimir.getPrintable(
+                        JTable.PrintMode.FIT_WIDTH,
+                        new MessageFormat("\n\nJM Contable\n" + titulo + "\n\n"),
+                        new MessageFormat("Página {0}")
+                );
+                return reporteTabla.print(
+                    graficos,
+                    formatoPagina,
+                    0
+                );
+            }
             );
-
-            if (exportado) {
+            if (trabajo.printDialog()) {
+                trabajo.print();
                 JOptionPane.showMessageDialog(
                         this,
-                        "Selecciona Microsoft Print to PDF para guardar el reporte.",
+                        "Selecciona Microsoft Print to PDF. "
+                        + "El archivo tendrá cuatro páginas.",
                         "Exportar PDF",
                         JOptionPane.INFORMATION_MESSAGE
                 );
             }
         } catch (PrinterException error) {
             JOptionPane.showMessageDialog(
-                    this,
-                    "No se pudo preparar el documento PDF.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
+                this,
+                "No se pudo preparar el documento PDF.",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
             );
         }
     }
+private boolean imprimirTabla(JTable tablaImprimir, String titulo)
+        throws PrinterException {
+
+    return tablaImprimir.print(
+            JTable.PrintMode.FIT_WIDTH,
+            new MessageFormat(titulo),
+            new MessageFormat("JM Contable"),
+            true,
+            null,
+            true,
+            null
+    );
+}
 
     private void estiloBotonAzul(JButton boton) {
         boton.setUI(new BotonRedondoUI());
